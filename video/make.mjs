@@ -23,13 +23,16 @@ try {
   const CUTS = [
     { name: 'tutorial', prefix: '', query: '', view: [390, 780, 2, true], canvas: [720, 1350] },
     { name: 'tutorial-wide', prefix: 'wide-', query: '?wide', view: [900, 645, 2, false], canvas: [1920, 1080] },
-  ];
+    // The post for X: 4:5, its own film, kept out of public/ so the site does not serve it.
+    { name: 'filekahan-x', prefix: 'x-', query: '', view: [390, 780, 2, true], canvas: [1080, 1350], page: 'x.html', folder: ['..', 'docs'] },
+  ].filter((cut) => !process.argv[2] || cut.name === process.argv[2]); // node video/make.mjs filekahan-x
+
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.protocol === 'file:') window.EXPORT = true" });
   const show = (js) => run(`(async () => { ${js}; await new Promise(r => setTimeout(r, 900)); })()`);
   const centre = (selector) => run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerHeight, r.width / innerWidth, r.height / innerHeight]; })()`);
 
-  for (const { name, prefix, query, view, canvas } of CUTS) {
+  for (const { name, prefix, query, view, canvas, page = 'tutorial.html', folder = ['..', 'public'] } of CUTS) {
     // 1. Real screens of the site.
     await size(...view);
     await send('Page.navigate', { url: SITE });
@@ -79,7 +82,8 @@ try {
 
     // 2. The animation, frame by frame.
     await size(...canvas, 1, false);
-    await send('Page.navigate', { url: `file://${join(here, 'tutorial.html')}${query}` });
+    await send('Page.navigate', { url: `file://${join(here, page)}${query}` });
+
     await sleep(3000);
     await run(`window.TAPS = ${JSON.stringify(taps)}; Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())]).then(() => 1)`);
     const total = Math.round((await run('DURATION')) * FPS);
@@ -87,10 +91,10 @@ try {
       await run(`render(${f / FPS}); new Promise(r => requestAnimationFrame(() => r(1)))`);
       await snap(join(frames, `${String(f).padStart(4, '0')}.png`));
     }
-    const video = join(here, '..', 'public', `${name}.mp4`);
+    const video = join(here, ...folder, `${name}.mp4`);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(frames, '%04d.png'), '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', video]);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '7.5', '-i', video, '-frames:v', '1', '-q:v', '4', join(here, '..', 'public', `${name}.jpg`)]);
-    console.log(`wrote public/${name}.mp4`);
+    if (folder.at(-1) === 'public') execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '7.5', '-i', video, '-frames:v', '1', '-q:v', '4', join(here, ...folder, `${name}.jpg`)]);
+    console.log(`wrote ${folder.at(-1)}/${name}.mp4`);
   }
 } finally {
   await chrome.close();

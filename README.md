@@ -110,7 +110,7 @@ No account, no ads, no analytics added by the site. Documents never leave the br
 ## Made from scratch
 
 - 3D figures: models written as text in [`figures/`](figures/), built with [sculta](https://github.com/wrong-nebula/sculta), lit by a small path tracer in Rust with no crates.
-- Demo videos: real screens of the live site animated by [`video/`](video/). Rebuild with `node video/make.mjs` (Chrome and ffmpeg). Full quality: [desktop](public/tutorial-wide.mp4), [phone](public/tutorial.mp4).
+- Demo videos: real screens of the live site animated by [`video/`](video/). Rebuild with `node video/make.mjs` (Chrome and ffmpeg). Full quality: [desktop](public/tutorial-wide.mp4), [phone](public/tutorial.mp4), [social post](docs/filekahan-x.mp4).
 
 ## Help out
 

@@ -1,0 +1,143 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FileKahan for X</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700&display=swap">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; background: #111; font-family: Inter, sans-serif; color: #111; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .big { font: 400 176px/1.02 Anton, Impact, sans-serif; text-transform: uppercase; text-align: center; color: #fff; }
+  .big span, h2 span { display: block; }
+  .sub { color: #fff; font-size: 46px; font-weight: 600; text-align: center; }
+  .dark { background: #111; }
+  #status { position: absolute; left: 190px; width: 700px; top: 800px; padding: 34px 40px; background: #fff; border-radius: 28px; font-size: 42px; font-weight: 700; display: flex; gap: 24px; align-items: center; }
+  #status i { width: 28px; height: 28px; border-radius: 50%; background: #d30005; flex: none; }
+  #status small { display: block; font-size: 30px; font-weight: 500; color: #707072; }
+  #pin { position: absolute; left: 440px; top: 130px; width: 200px; height: 200px; }
+  #show { background: #f5f5f5; }
+  h2 { position: absolute; top: 56px; width: 100%; text-align: center; font: 400 112px/1.06 Anton, Impact, sans-serif; text-transform: uppercase; }
+  h2 span:last-child { color: #d30005; }
+  #phone { position: absolute; left: 198px; top: 350px; width: 684px; height: 1324px; padding: 22px; background: #111; border-radius: 96px; transform-origin: top center; box-shadow: 0 50px 100px #0003; }
+  #screen { position: relative; width: 640px; height: 1280px; overflow: hidden; border-radius: 76px; background: #fff; }
+  #view { position: absolute; inset: 0; }
+  #view img { position: absolute; inset: 0; width: 640px; height: 1280px; }
+  #tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: #d3000566; border: 6px solid #d30005; }
+  #pop { position: absolute; box-shadow: 0 18px 44px #0004; }
+  #ring { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 8px solid #d30005; }
+  #end .mark { position: absolute; left: 440px; top: 210px; width: 200px; height: 200px; outline: 2px solid #fff3; border-radius: 47px; }
+  #end .line { position: absolute; width: 100%; text-align: center; color: #fff; }
+  #url { position: absolute; left: 90px; width: 900px; top: 900px; padding: 34px 0; border-radius: 100px; background: #d30005; color: #fff; text-align: center; font-size: 40px; font-weight: 700; }
+  #progress { position: absolute; left: 0; top: 0; height: 12px; background: #d30005; z-index: 9; }
+</style>
+<div id="stage">
+  <div class="layer dark" id="hook">
+    <div class="big" style="position:absolute;top:240px;width:100%"><span>Scholarship</span><span>still stuck?</span></div>
+    <div id="status"><i></i><div>Pending at institute<small>Same status. Week after week.</small></div></div>
+  </div>
+  <div class="layer dark" id="ask">
+    <img id="pin" src="../public/icon.svg" alt="">
+    <div class="big" style="position:absolute;top:420px;width:100%;font-size:230px"><span>File</span><span style="color:#d30005">kahan hai?</span></div>
+    <div class="sub" style="position:absolute;top:1010px;width:100%">Where is your file? Find out in one tap.</div>
+  </div>
+  <div class="layer" id="show">
+    <h2></h2>
+    <div id="phone"><div id="screen"><div id="view"></div></div></div>
+  </div>
+  <div class="layer dark" id="end">
+    <img class="mark" src="../public/icon.svg" alt="">
+    <div class="line" style="top:450px;font:400 190px/1 Anton,Impact,sans-serif;text-transform:uppercase">FileKahan</div>
+    <div class="line" style="top:690px;font-size:54px;font-weight:700">Free for students. No login.</div>
+    <div class="line" style="top:778px;font-size:38px;color:#9e9ea0">Works in Hindi, Gujarati, Tamil and more</div>
+    <div id="url">filekahan.ai-mcp-server.workers.dev</div>
+    <div class="line" style="top:1110px;font-size:40px;font-weight:600">Send this to a friend who is waiting.</div>
+    <div class="line" style="top:1258px;font-size:28px;color:#707072">Not a government website. Built by Dhruval Bhinsara.</div>
+  </div>
+  <div id="progress"></div>
+</div>
+<script>
+const DURATION = 21;
+const BEATS = [
+  { at: 4.2, title: ['Pick your', 'status'], shot: 'pick', after: 'picked', tap: 1.3, lift: 0 },
+  { at: 6.9, title: ['Who has it.', 'Days left.'], shot: 'answer', lift: 0 },
+  { at: 9.5, title: ['Letter', 'ready to send'], shot: 'copy', after: 'copied', tap: 1.0 },
+  { at: 12.3, title: ['AI explains', "the remark"], shot: 'remark' },
+  { at: 14.9, title: ['Catch name', 'mismatches'], shot: 'names' },
+];
+const ASK = 2.1, END = 17.5;
+const clamp = (u) => Math.max(0, Math.min(1, u));
+const out = (u) => 1 - (1 - clamp(u)) ** 3;
+const cam = (u) => { u = clamp(u); return u * u * u * (10 - 15 * u + 6 * u * u); };
+const $ = (s) => document.querySelector(s);
+
+const view = $('#view');
+const names = ['pick', 'picked', 'answer', 'copy', 'copied', 'remark', 'names'];
+const shots = Object.fromEntries(names.map((n) => [n, Object.assign(new Image(), { src: `screens/x-${n}.png` })]));
+view.append(...Object.values(shots));
+const [tap, pop, ring] = ['tap', 'pop', 'ring'].map((id) => Object.assign(document.createElement('div'), { id }));
+view.append(pop, ring, tap);
+
+const rise = (nodes, t, step = 0.09) => nodes.forEach((node, i) => {
+  const u = out((t - i * step) / 0.45);
+  node.style.opacity = u;
+  node.style.transform = `translateY(${(1 - u) * 60}px)`;
+});
+
+window.render = (t) => {
+  const taps = window.TAPS || {};
+  $('#progress').style.width = `${(t / DURATION) * 100}%`;
+  // The first frame is the thumbnail, so the hook is readable from the start and only settles.
+  $('#hook .big').style.transform = `scale(${1.08 - 0.08 * out(t / 0.8)})`;
+  rise([$('#status')], t + 0.5);
+  $('#ask').style.transform = `translateY(${(1 - cam((t - ASK + 0.25) / 0.5)) * 100}%)`;
+  const drop = out((t - ASK) / 0.45);
+  $('#pin').style.transform = `translateY(${(1 - drop) * -220 + Math.sin(clamp((t - ASK - 0.45) / 0.4) * Math.PI) * -34}px)`;
+  rise([...$('#ask').querySelectorAll('.big span, .sub')], t - ASK - 0.05, 0.14);
+  $('#show').style.transform = `translateY(${(1 - cam((t - 3.95) / 0.5)) * 100}%)`;
+  $('#end').style.transform = `translateY(${(1 - cam((t - END) / 0.55)) * 100}%)`;
+  rise([...$('#end').children], t - END - 0.25, 0.08);
+
+  const i = Math.max(0, BEATS.findLastIndex((b) => t >= b.at));
+  const b = BEATS[i];
+  const local = t - b.at;
+  const h2 = $('h2');
+  if (h2.dataset.i !== String(i)) { h2.dataset.i = i; h2.innerHTML = b.title.map((line) => `<span>${line}</span>`).join(''); }
+  rise([...h2.children], i === 0 ? t - 4.3 : local);
+
+  const pressed = b.tap !== undefined && local > b.tap + 0.1;
+  const shown = pressed && b.after ? b.after : b.shot;
+  const before = i > 0 ? (BEATS[i - 1].after || BEATS[i - 1].shot) : null;
+  for (const [name, img] of Object.entries(shots)) {
+    const incoming = name === shown, outgoing = (name === before && local < 0.4) || (pressed && name === b.shot);
+    img.style.display = incoming || outgoing ? '' : 'none';
+    img.style.zIndex = incoming ? 2 : 1;
+    img.style.transform = incoming && i && !pressed ? `translateX(${(1 - out(local / 0.4)) * 100}%)` : 'none';
+  }
+
+  // Camera: the phone leans in, and the content scrolls so the point of the beat stays on screen.
+  const focus = taps[b.shot];
+  const u = cam((local - 0.45) / 0.7) * (1 - cam((local - 2.15) / 0.45));
+  const lift = focus ? Math.max(0, Math.min(420, focus[1] * 1280 - 420)) : 0;
+  view.style.transform = `translateY(${-lift * u}px)`;
+  $('#phone').style.transform = `translateY(${(1 - out((t - 4.25) / 0.6)) * 240}px) scale(${1 + 0.16 * u})`;
+
+  const target = b.tap !== undefined && taps[b.shot];
+  const near = target ? (local - (b.tap - 0.6)) / 0.6 : 0;
+  const k = target ? local - b.tap : -1;
+  tap.style.display = target && near > 0 && local < b.tap + 0.45 ? '' : 'none';
+  pop.style.display = k >= 0 && k < 0.8 ? '' : 'none';
+  ring.style.display = k >= 0 && k < 0.5 ? '' : 'none';
+  tap.style.zIndex = 5; pop.style.zIndex = 3; ring.style.zIndex = 4;
+  if (target) {
+    Object.assign(tap.style, { left: `${target[0] * 100}%`, top: `calc(${target[1] * 100}% + ${(1 - out(near)) * 150}px)`, opacity: out(near), transform: `scale(${k > 0 && k < 0.14 ? 0.7 : 1})` });
+  }
+  if (k >= 0 && k < 0.8) {
+    const [cx, cy, w, h] = taps[shown] || target;
+    const left = (cx - w / 2) * 640, top = (cy - h / 2) * 1280;
+    const scale = k < 0.12 ? 1 - 0.08 * (k / 0.12) : 1 - 0.08 * Math.exp(-(k - 0.12) * 6) * Math.cos((k - 0.12) * 20);
+    Object.assign(pop.style, { left: `${left}px`, top: `${top}px`, width: `${w * 640}px`, height: `${h * 1280}px`, background: `url(${shots[shown].src}) -${left}px -${top}px / 640px 1280px`, borderRadius: b.shot === 'copy' ? '999px' : '24px', transform: `scale(${scale})` });
+    Object.assign(ring.style, { left: `${cx * 100}%`, top: `${cy * 100}%`, transform: `scale(${1 + 2 * out(k / 0.5)})`, opacity: 1 - clamp(k / 0.5) });
+  }
+};
+window.DURATION = DURATION;
+render(0);
+</script>
