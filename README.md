@@ -25,6 +25,14 @@ The rules are plain code on purpose: a model should not guess dates or procedure
     npm run dev
     npm run test:e2e    # second terminal
 
+## Figures
+
+Original 3D figures, modelled as text in `figures/` and rendered with [sculta](https://github.com/wrong-nebula/sculta):
+
+    sculta render --scene --view iso --size 900 --out public/hero.png figures/hero.sculta
+
+Images were then cropped and resized.
+
 ## Deploy
 
 Connect this repo in Cloudflare (Workers & Pages > the worker > Settings > Builds). Each push to `main` deploys. Set `GEMINI_API_KEY` and `MCP_TOKEN` as worker secrets.

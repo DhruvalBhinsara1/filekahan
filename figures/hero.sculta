@@ -1,0 +1,11 @@
+# Application files waiting at a closed gate
+floor = box(9,6,0.2, at=(0,0,-0.1)) | color(0.23,0.23,0.24)
+paper = [box(2.2,1.6,0.14, at=(-1.6,0,0.09+i*0.17), rot=(0,0,(i*37)%13-6)) for i in range(11)]
+files = union(paper) | color(0.93,0.93,0.92)
+folder = box(2.3,1.7,0.1, at=(-1.6,0,1.99), rot=(0,0,8)) | color(0.83,0.02,0.02)
+tab = box(0.7,0.25,0.1, at=(-2.1,0.95,1.99), rot=(0,0,8)) | color(0.83,0.02,0.02)
+post = box(0.5,0.5,2.0, at=(1.0,-1.6,1.0)) | color(0.75,0.75,0.76)
+cap = cyl(0.34,0.3, at=(1.0,-1.6,2.15)) | color(0.83,0.02,0.02)
+arm = box(0.22,3.8,0.34, at=(1.0,0.4,1.6)) | color(0.95,0.95,0.95)
+stripes = union([box(0.26,0.4,0.38, at=(1.0,-0.7+i*0.9,1.6)) for i in range(4)]) | color(0.83,0.02,0.02)
+rest = box(0.3,0.3,1.45, at=(1.0,2.35,0.72)) | color(0.75,0.75,0.76)
