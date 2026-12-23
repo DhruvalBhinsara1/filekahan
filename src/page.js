@@ -50,7 +50,7 @@ export default `<!doctype html>
   body { top: 0 !important; }
 
   .hero { background: var(--ink); color: var(--white); }
-  .hero .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: center; padding-top: 24px; padding-bottom: 24px; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: center; padding-top: 24px; padding-bottom: 24px; }
   .pill.on-dark { background: var(--white); color: var(--ink); margin-top: 16px; }
   .hero p { margin: 8px 0 0; max-width: 32rem; }
 
@@ -114,7 +114,7 @@ export default `<!doctype html>
     #empty { display: none; }
     .answer:has(> #empty:not([hidden])) { display: none; }
     .hero .wrap { grid-template-columns: 1fr; }
-    video { max-width: 300px; margin: 0 auto; }
+    video { max-width: 420px; margin: 0 auto; }
   }
   @media (max-width: 420px) { .wrap { padding: 0 16px; } .top .wrap { gap: 8px; } .top b { font-size: 18px; } #google_translate_element select { max-width: 130px; } }
 </style>
@@ -132,7 +132,7 @@ export default `<!doctype html>
     <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
     <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
-  <video id="demo" tabindex="0" title="Tap to pause or play" autoplay muted loop playsinline preload="auto" poster="/tutorial.jpg" width="1080" height="1350" aria-label="18 second silent tutorial. The same four steps are written under How to use it."><source src="/tutorial.mp4" type="video/mp4"></video>
+  <video id="demo" tabindex="0" title="Tap to pause or play" autoplay muted loop playsinline preload="auto" poster="/tutorial.jpg" width="720" height="1350" aria-label="18 second silent tutorial. The same four steps are written under How to use it."><source src="/tutorial.mp4" type="video/mp4"></video>
 </div></header>
 
 <main class="wrap">

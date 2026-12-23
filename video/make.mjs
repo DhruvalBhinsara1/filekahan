@@ -73,7 +73,7 @@ try {
   await shot('remark');
 
   // 2. The animation, frame by frame.
-  await size(1080, 1350, 1, false);
+  await size(720, 1350, 1, false);
   await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.EXPORT = true' });
   await send('Page.navigate', { url: `file://${join(here, 'tutorial.html')}` });
   await sleep(3000);
