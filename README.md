@@ -32,6 +32,7 @@ The remark explainer uses Llama 3.3 on Cloudflare Workers AI (no API key, no tra
     npm test            # unit tests
     npm run dev         # AI calls run on your Cloudflare account, so log in first
     npm run test:e2e    # second terminal
+    npm run test:screens  # every page at 8 widths, against the live site
 
 ## Figures
 
