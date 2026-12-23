@@ -30,6 +30,8 @@ export default `<!doctype html>
   .utility { background: var(--cloud); font-size: 12px; font-weight: 500; line-height: 36px; text-align: right; }
   .utility .wrap { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; line-height: 1.4; }
   #google_translate_element select { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; background: var(--white); border-radius: 30px; }
+  .goog-te-banner-frame, iframe.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
+  body { top: 0 !important; }
   .goog-te-gadget { font-size: 0 !important; } .goog-te-gadget span { display: none !important; }
   nav { display: flex; justify-content: space-between; align-items: center; height: 60px; font-weight: 500; }
   nav b { font: 24px Anton, Impact, sans-serif; text-transform: uppercase; }
@@ -93,7 +95,7 @@ export default `<!doctype html>
   footer { margin-top: 48px; padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
   @media (max-width: 700px) { .tiles { grid-template-columns: 1fr 1fr; } .steps figure { max-width: 320px; } .row, .two, #result, .steps, .hero .wrap { grid-template-columns: 1fr; } nav a { margin-left: 10px; font-size: 13px; } nav b { font-size: 18px; } }
 </style>
-<div class="utility"><div class="wrap"><div id="google_translate_element"></div><span>Unofficial student project · <a href="https://scholarships.gov.in">Official portal</a></span></div></div>
+<div class="utility"><div class="wrap"><div id="google_translate_element"></div><a href="https://scholarships.gov.in">Official portal</a></div></div>
 <nav class="wrap"><b>ScholarStuck</b><span><a href="#checker">Check</a><a href="#follow">Follow-up</a><a href="#remarks">Remarks</a></span></nav>
 <header class="hero"><div class="wrap">
   <div>
@@ -168,7 +170,7 @@ export default `<!doctype html>
 </section>
 </div>
 </main>
-<footer class="wrap">Dates checked ${CHECKED} on scholarships.gov.in. State scholarship portals are not covered.</footer>
+<footer class="wrap">Unofficial student project, not a government website. Dates checked ${CHECKED} on scholarships.gov.in. State scholarship portals are not covered.</footer>
 
 <script>
 const el = (id) => document.getElementById(id);
