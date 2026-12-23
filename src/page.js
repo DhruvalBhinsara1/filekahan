@@ -1,6 +1,19 @@
 import { SCHEMES, STAGES, CHECKED } from './data.js';
 
-const options = (table) => Object.entries(table).map(([key, v]) => `<option value="${key}">${v.label}</option>`).join('');
+// Picture and plain-words hint for each portal status tile.
+const TILE = {
+  not_submitted: ['you', 'You have not sent the form yet'],
+  at_institute: ['institute', 'Your college is checking it'],
+  defective: ['defective', 'Sent back to you to fix'],
+  at_district_state_ministry: ['district', 'College passed it to government officers'],
+  payment: ['payment', 'Approved, money not in bank'],
+  rejected: ['rejected', 'Will not be processed'],
+};
+
+const radio = (name, key, i, inner) => `<label class="${name === 'stage' ? 'tile' : 'chip'}"><input type="radio" name="${name}" value="${key}"${i === 0 ? ' checked' : ''}>${inner}</label>`;
+const schemeChips = Object.entries(SCHEMES).map(([k, v], i) => radio('scheme', k, i, `<span>${v.label}</span>`)).join('');
+const stageTiles = Object.entries(STAGES).map(([k, v], i) =>
+  radio('stage', k, i, `<img src="/${TILE[k][0]}.png" width="640" height="640" loading="lazy" alt=""><b>${v.label}</b><small>${TILE[k][1]}</small>`)).join('');
 
 export default `<!doctype html>
 <html lang="en">
@@ -15,6 +28,9 @@ export default `<!doctype html>
   a { color: inherit; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
   .utility { background: var(--cloud); font-size: 12px; font-weight: 500; line-height: 36px; text-align: right; }
+  .utility .wrap { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; line-height: 1.4; }
+  #google_translate_element select { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; background: var(--white); border-radius: 30px; }
+  .goog-te-gadget { font-size: 0 !important; } .goog-te-gadget span { display: none !important; }
   nav { display: flex; justify-content: space-between; align-items: center; height: 60px; font-weight: 500; }
   nav b { font: 24px Anton, Impact, sans-serif; text-transform: uppercase; }
   nav a { margin-left: 24px; text-decoration: none; white-space: nowrap; }
@@ -29,6 +45,32 @@ export default `<!doctype html>
   figure { margin: 0; }
   figcaption { padding-top: 8px; }
   figcaption span { display: block; color: var(--mute); font-size: 14px; }
+  fieldset { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
+  legend { font-weight: 500; margin-bottom: 12px; padding: 0; }
+  legend i { display: inline-block; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: var(--white); font: 12px/24px Inter, sans-serif; text-align: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip, .tile { position: relative; margin: 0; cursor: pointer; }
+  .chip input, .tile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span { display: block; padding: 8px 16px; border: 1px solid var(--line); border-radius: 30px; }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .tile { display: flex; flex-direction: column; background: var(--cloud); padding-bottom: 12px; border: 2px solid var(--cloud); }
+  .tile b, .tile small { padding: 0 12px; line-height: 1.35; }
+  .tile small { color: var(--mute); font-size: 13px; margin-top: 4px; }
+  .tile:has(input:checked) { border-color: var(--ink); }
+  .tile:has(input:checked)::after { content: "\\2713"; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--white); text-align: center; line-height: 28px; }
+  .chip:has(:focus-visible), .tile:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .hero .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; margin-top: 12px; margin-bottom: 0; }
+  .legend li { border: 0; padding: 0; display: flex; align-items: center; gap: 8px; }
+  u { width: 12px; height: 12px; border-radius: 50%; background: var(--white); }
+  u.red { background: var(--sale); }
+  u.gate { background: repeating-linear-gradient(45deg, var(--sale) 0 3px, var(--white) 3px 6px); }
+  #track { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; margin: 0; list-style: none; }
+  #track li { border: 0; border-top: 6px solid var(--line); padding: 8px 0 0; text-align: center; font-size: 13px; line-height: 1.3; }
+  #track img { opacity: .35; }
+  #track li.done { border-color: var(--ink); } #track li.done img { opacity: 1; }
+  #track li.here { border-color: var(--sale); } #track li.here img { opacity: 1; }
+  #track li.here b::after { content: "Your file is here"; display: block; color: var(--sale); }
   section { padding-top: 48px; scroll-margin-top: 8px; }
   label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 12px; }
   input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 12px 18px; font: inherit; color: inherit; background: var(--cloud); border: 2px solid transparent; border-radius: 24px; }
@@ -49,9 +91,9 @@ export default `<!doctype html>
   li { padding: 12px 0; border-bottom: 1px solid var(--line); }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
   footer { margin-top: 48px; padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
-  @media (max-width: 700px) { .row, .two, #result, .steps, .hero .wrap { grid-template-columns: 1fr; } nav a { margin-left: 10px; font-size: 13px; } nav b { font-size: 18px; } }
+  @media (max-width: 700px) { .tiles { grid-template-columns: 1fr 1fr; } .steps figure { max-width: 320px; } .row, .two, #result, .steps, .hero .wrap { grid-template-columns: 1fr; } nav a { margin-left: 10px; font-size: 13px; } nav b { font-size: 18px; } }
 </style>
-<div class="utility"><div class="wrap">Unofficial student project · <a href="https://scholarships.gov.in">Official portal</a></div></div>
+<div class="utility"><div class="wrap"><div id="google_translate_element"></div><span>Unofficial student project · <a href="https://scholarships.gov.in">Official portal</a></span></div></div>
 <nav class="wrap"><b>ScholarStuck</b><span><a href="#checker">Check</a><a href="#follow">Follow-up</a><a href="#remarks">Remarks</a></span></nav>
 <header class="hero"><div class="wrap">
   <div>
@@ -59,19 +101,27 @@ export default `<!doctype html>
   <p>Your scholarship is waiting on someone. Find out who, how many days are left, and what to send them.</p>
   <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
-  <img src="/hero.png" width="820" height="520" alt="A stack of application files waiting at a closed barrier gate">
-</div></header>
+  <img src="/hero.png" width="1100" height="800" alt="A stack of application files waiting at a closed barrier gate">
+</div>
+  <ul class="legend wrap"><li><u class="red"></u>Red folder: your application</li><li><u></u>Paper stack: files waiting with it</li><li><u class="gate"></u>Gate: the officer who has to check</li></ul>
+</header>
 <main class="wrap">
 <section id="checker">
 <h2>Where is it stuck?</h2>
-<form id="check" class="row">
-  <label>Scheme <select id="scheme">${options(SCHEMES)}</select></label>
-  <label>Status on your portal <select id="stage">${options(STAGES)}</select></label>
-  <button>What now?</button>
+<form id="check">
+  <fieldset><legend><i>1</i> Which scholarship?</legend><div class="chips">${schemeChips}</div></fieldset>
+  <fieldset><legend><i>2</i> What does your portal say?</legend><div class="tiles">${stageTiles}</div></fieldset>
+  <button>Show what to do</button>
 </form>
 </section>
 
 <section id="result" hidden aria-live="polite">
+  <ol id="track" aria-label="Where your file is">
+    <li><img src="/you.png" alt=""><b>You</b></li>
+    <li><img src="/institute.png" alt=""><b>Institute</b></li>
+    <li><img src="/district.png" alt=""><b>District / State / Ministry</b></li>
+    <li><img src="/payment.png" alt=""><b>Money</b></li>
+  </ol>
   <div>
     <p id="days"></p>
     <p><b>Who has it:</b> <span id="holder"></span></p>
@@ -89,21 +139,21 @@ export default `<!doctype html>
 <section>
 <h2>Where your file travels</h2>
 <div class="steps">
-  <figure><img src="/institute.png" width="600" height="600" loading="lazy" alt=""><figcaption><b>1. Institute</b><span>Your Nodal Officer verifies it first.</span></figcaption></figure>
-  <figure><img src="/district.png" width="600" height="600" loading="lazy" alt=""><figcaption><b>2. District / State / Ministry</b><span>The next level checks it again.</span></figcaption></figure>
-  <figure><img src="/payment.png" width="600" height="600" loading="lazy" alt=""><figcaption><b>3. Payment</b><span>PFMS validates your account, then pays.</span></figcaption></figure>
+  <figure><img src="/institute.png" width="640" height="640" loading="lazy" alt=""><figcaption><b>1. Institute</b><span>Your Nodal Officer verifies it first.</span></figcaption></figure>
+  <figure><img src="/district.png" width="640" height="640" loading="lazy" alt=""><figcaption><b>2. District / State / Ministry</b><span>The next level checks it again.</span></figcaption></figure>
+  <figure><img src="/payment.png" width="640" height="640" loading="lazy" alt=""><figcaption><b>3. Payment</b><span>PFMS validates your account, then pays.</span></figcaption></figure>
 </div>
 </section>
 
 <div class="two">
 <section id="follow">
   <h2>Follow-up log</h2>
-  <p>Note who you met and when. Stays in this browser only.</p>
+  <p>Note who you met and when. Notes are saved in this browser only.</p>
   <form id="logForm">
     <label>What happened <input id="note" required maxlength="300"></label>
     <button class="soft">Add with today's date</button>
   </form>
-  <ul id="log"></ul>
+  <ul id="log" class="notranslate" translate="no"></ul>
 </section>
 
 <section id="remarks">
@@ -124,11 +174,17 @@ export default `<!doctype html>
 const el = (id) => document.getElementById(id);
 const item = (text) => Object.assign(document.createElement('li'), { textContent: text });
 
+// Which tracker step holds the file at each status. Rejected files are not moving, so none.
+const STEP = { not_submitted: 0, defective: 0, at_institute: 1, at_district_state_ministry: 2, payment: 3 };
 el('check').onsubmit = async (e) => {
   e.preventDefault();
-  const res = await fetch('/api?' + new URLSearchParams({ scheme: el('scheme').value, stage: el('stage').value }));
+  const picked = new FormData(e.target);
+  const res = await fetch('/api?' + new URLSearchParams(picked));
   if (!res.ok) return alert('Could not load. Try again.');
   const s = await res.json();
+  const at = STEP[picked.get('stage')];
+  el('track').hidden = at === undefined;
+  [...el('track').children].forEach((li, i) => { li.className = i < at ? 'done' : i === at ? 'here' : ''; });
   const d = s.deadline;
   el('days').classList.toggle('late', !!d?.passed);
   el('days').textContent = !d ? 'No portal deadline for this stage' : d.passed ? 'Deadline passed on ' + d.date + '. Check the portal for an extension.' : d.daysLeft + ' days left (last date ' + d.date + ')';
@@ -173,4 +229,10 @@ el('ai').onsubmit = async (e) => {
   }
 };
 </script>
+<script>
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,hi,gu,mr,bn,ta,te,kn,ml,pa,or,as,ur' }, 'google_translate_element');
+}
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </html>`;

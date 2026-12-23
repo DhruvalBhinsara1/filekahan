@@ -27,11 +27,9 @@ The rules are plain code on purpose: a model should not guess dates or procedure
 
 ## Figures
 
-Original 3D figures, modelled as text in `figures/` and rendered with [sculta](https://github.com/wrong-nebula/sculta):
+Original 3D models written as text in `figures/*.sculta`, built with [sculta](https://github.com/wrong-nebula/sculta) and lit by `figures/render.rs`, a small path tracer with no crates.
 
-    sculta render --scene --view iso --size 900 --out public/hero.png figures/hero.sculta
-
-Images were then cropped and resized.
+    SCULTA=/path/to/sculta figures/build.sh
 
 ## Deploy
 
