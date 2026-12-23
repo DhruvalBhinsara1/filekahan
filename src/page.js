@@ -19,7 +19,7 @@ export default `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ScholarStuck: NSP application stuck?</title>
+<title>Scholarship stuck? | ScholarStuck</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap">
 <style>
   :root { --ink: #111; --white: #fff; --cloud: #f5f5f5; --mute: #707072; --line: #e5e5e5; --sale: #d30005; color-scheme: light; }
@@ -132,7 +132,7 @@ export default `<!doctype html>
 
 <header class="hero"><div class="wrap">
   <div>
-    <h1>Stuck? Get it moving.</h1>
+    <h1>Scholarship stuck? Get it moving.</h1>
     <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
     <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
