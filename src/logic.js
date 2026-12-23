@@ -40,3 +40,6 @@ export function explainStatus(scheme, stage, live) {
   const { deadline: _, ...info } = STAGES[stage];
   return { ...info, deadline: nextDeadline(scheme, stage, todayIST(), live), help: HELP, sources: SOURCES };
 }
+
+// Aadhaar, bank, phone and application numbers must not reach the AI.
+export const redact = (text) => text.replace(/\d(?:[\s-]?\d){7,}/g, '[number removed]');

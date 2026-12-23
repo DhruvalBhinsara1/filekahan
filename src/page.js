@@ -174,15 +174,12 @@ export default `<!doctype html>
   <section id="remarks">
     <h2>Confusing remark?</h2>
     <p>AI can explain an officer's remark in plain words.</p>
-    <details><summary>Open (needs the project access token)</summary>
-      <form id="ai">
-        <label>Officer remark <textarea id="remark" rows="3" maxlength="2000" required></textarea></label>
-        <p class="small">Sent to Google Gemini. Remove your name, Aadhaar, bank and application numbers first.</p>
-        <label>Access token <input id="token" type="password" required autocomplete="off"></label>
-        <button class="soft" id="explain">Explain</button>
-      </form>
-      <pre id="answer" aria-live="polite"></pre>
-    </details>
+    <form id="ai">
+      <label>Officer remark <textarea id="remark" rows="3" maxlength="500" required placeholder="Example: Income certificate not clear"></textarea></label>
+      <p class="small">Sent to Google Gemini. Do not type names, Aadhaar, bank or application numbers. AI can be wrong.</p>
+      <button class="soft" id="explain">Explain</button>
+    </form>
+    <pre id="answer" aria-live="polite"></pre>
   </section>
 </div>
 </main>
@@ -278,18 +275,11 @@ el('ai').onsubmit = async (e) => {
   el('explain').disabled = true;
   el('answer').textContent = 'Thinking...';
   try {
-    const res = await fetch('/mcp', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + el('token').value.trim(), 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'explain_remark', arguments: { remark: el('remark').value } } }),
-    });
-    if (res.status === 401) throw new Error('Wrong token.');
-    const body = await res.text();
-    const data = body.split('\\n').find((line) => line.startsWith('data:'));
-    const msg = JSON.parse(data ? data.slice(5) : body);
-    el('answer').textContent = msg.error ? msg.error.message : msg.result.content[0].text.replace(/\\*\\*|^#+ /gm, '');
-  } catch (err) {
-    el('answer').textContent = 'Error: ' + err.message;
+    const res = await fetch('/api/remark', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remark: el('remark').value }) });
+    const out = await res.json();
+    el('answer').textContent = out.error ?? out.answer.replace(/\\*\\*|^#+ /gm, '');
+  } catch {
+    el('answer').textContent = 'Could not reach the server. Try again.';
   }
   el('explain').disabled = false;
 };

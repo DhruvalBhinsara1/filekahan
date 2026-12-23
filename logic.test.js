@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { nextDeadline, draftLetter, explainStatus } from './src/logic.js';
+import { nextDeadline, draftLetter, explainStatus, redact } from './src/logic.js';
 import { SCHEMES, STAGES } from './src/data.js';
 import { parseDates } from './src/refresh.js';
 
@@ -38,4 +38,10 @@ test('fetched dates win over the built-in ones', () => {
   const live = { updated: '2027-01-02', dates: { general: { institute: '2027-02-01' } } };
   assert.equal(nextDeadline('general', 'at_institute', '2027-01-31', live).date, '2027-02-01');
   assert.equal(nextDeadline('nmms', 'at_institute', '2027-01-31', live).date, '2026-11-30');
+});
+
+test('long ID numbers are removed, dates and short numbers stay', () => {
+  assert.equal(redact('Aadhaar 1234 5678 9012 mismatch'), 'Aadhaar [number removed] mismatch');
+  assert.equal(redact('account 00112233445 closed'), 'account [number removed] closed');
+  assert.equal(redact('income above 250000 in 2026'), 'income above 250000 in 2026');
 });

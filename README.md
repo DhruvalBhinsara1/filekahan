@@ -17,6 +17,10 @@ Unofficial. It does not read the portal; you pick the status shown there. A cron
 
 The rules are plain code on purpose: a model should not guess dates or procedure.
 
+## Public AI box
+
+The page calls `POST /api/remark` without a token. Limits: 5 a minute per visitor, 200 a day in total, 500 characters, long numbers removed before the text reaches Gemini. `/mcp` stays token-locked.
+
 ## Run
 
     npm install
