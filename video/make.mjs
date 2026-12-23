@@ -68,6 +68,7 @@ try {
     await shot('picked');
     await show(`document.querySelector('input[value=at_institute]').checked = false`);
     await show(`document.querySelector('input[value=at_institute]').click(); await new Promise(r => setTimeout(r, 1500)); ${narrow ? 'answerBox.scrollIntoView()' : 'checker.scrollIntoView()'}`);
+    taps.answer = await centre('#days');
     await shot('answer');
     await show(`document.getElementById('copy').scrollIntoView({ block: 'center' })`);
     taps.copy = await centre('#copy');
@@ -84,6 +85,7 @@ try {
       await sleep(10000);
     }
     await show(`remarks.scrollIntoView(); ${narrow ? 'scrollBy(0, -70)' : ''}`);
+    taps.remark = await centre('#answer');
     await shot('remark');
 
     // 2. The animation, frame by frame.

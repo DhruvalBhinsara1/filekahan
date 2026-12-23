@@ -17,6 +17,7 @@
   .cap i { display: inline-block; width: 56px; height: 56px; border-radius: 50%; background: #d30005; color: #fff; font: 600 28px/56px Inter, sans-serif; margin-bottom: 18px; }
   #phone { position: absolute; transform-origin: top center; left: 107px; top: 290px; width: 506px; height: 976px; background: #111; border-radius: 78px; padding: 18px; box-shadow: 0 40px 80px #0003; }
   #screen { position: relative; width: 470px; height: 940px; border-radius: 60px; overflow: hidden; background: #fff; }
+  #view { position: absolute; inset: 0; transform-origin: 0 0; }
   #screen img { position: absolute; inset: 0; width: 470px; height: 940px; }
   #tap { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: #d3000566; border: 4px solid #d30005; }
   #pop { position: absolute; z-index: 3; box-shadow: 0 14px 34px #0004; }
@@ -54,7 +55,7 @@
   </div>
   <div class="layer dark" id="outro">
     <h1 style="position:absolute;top:420px;width:100%;font-size:150px">Get it<br>moving.</h1>
-    <p style="position:absolute;top:790px;width:100%;font-weight:600">ScholarStuck</p>
+    <p style="position:absolute;top:790px;width:100%;font-weight:600">ScholarStuck by Dhruval Bhinsara</p>
     <p style="position:absolute;top:860px;width:100%;color:#9e9ea0;font-size:30px">ai-mcp-server.ai-mcp-server.workers.dev</p>
     <p style="position:absolute;top:1230px;width:100%;color:#707072;font-size:24px">Unofficial student project</p>
   </div>
@@ -63,10 +64,10 @@
 // One clock: render(t) draws any moment, for playback and frame export alike.
 const DURATION = 18;
 const SCENES = [
-  { at: 2.6, title: 'Pick your status', sub: 'Choose what your portal shows', shot: 'pick', after: 'picked', tap: 1.9 },
-  { at: 6.0, title: 'See days left', sub: 'And who has your file', shot: 'answer' },
-  { at: 9.0, title: 'Send the letter', sub: 'Copy, fill the brackets, send', shot: 'copy', after: 'copied', tap: 1.3 },
-  { at: 12.2, title: 'Decode remarks', sub: 'AI explains in plain words', shot: 'remark' },
+  { at: 2.6, title: 'Pick your status', sub: 'Choose what your portal shows', shot: 'pick', after: 'picked', tap: 1.9, in: 0.8, back: 2.85 },
+  { at: 6.0, title: 'See days left', sub: 'And who has your file', shot: 'answer', in: 0.7, back: 2.45 },
+  { at: 9.0, title: 'Send the letter', sub: 'Copy, fill the brackets, send', shot: 'copy', after: 'copied', tap: 1.3, in: 0.45, back: 2.6 },
+  { at: 12.2, title: 'Decode remarks', sub: 'AI explains in plain words', shot: 'remark', in: 0.7, back: 2.5 },
 ];
 const END = 15.2;
 const clamp = (u) => Math.max(0, Math.min(1, u));
@@ -78,11 +79,13 @@ const screen = $('#screen');
 const wide = document.documentElement.classList.contains('wide');
 const names = ['pick', 'picked', 'answer', 'copy', 'copied', 'remark'];
 const shots = Object.fromEntries(names.map((n) => [n, Object.assign(new Image(), { src: `screens/${wide ? 'wide-' : ''}${n}.png` })]));
-screen.append(...Object.values(shots));
+const view = Object.assign(document.createElement('div'), { id: 'view' });
+screen.append(view);
+view.append(...Object.values(shots));
 const tap = Object.assign(document.createElement('div'), { id: 'tap' });
-screen.append(tap);
+view.append(tap);
 const [pop, ring] = ['pop', 'ring'].map((id) => Object.assign(document.createElement('div'), { id }));
-screen.append(pop, ring);
+view.append(pop, ring);
 
 window.render = (t) => {
   const taps = window.TAPS || {};
@@ -106,6 +109,24 @@ window.render = (t) => {
   cap.style.transform = `translateY(${i === 0 ? 0 : (1 - out(local / 0.5)) * 36}px)`;
   $('#phone').style.transform = `translateY(${(1 - out((t - 2.7) / 0.7)) * 260}px) scale(${wide ? 1 : 1.08})`;
 
+  // Camera: push in on what matters, pull back before the next step.
+  const focus = taps[s.shot];
+  const u = cam((local - s.in) / 0.8) * (1 - cam((local - s.back) / 0.5));
+  const H = screen.clientHeight;
+  if (wide) {
+    const z = 1 + (focus ? 0.5 * u : 0);
+    const pan = (size, f) => Math.min(0, Math.max(size * (1 - z), size * (0.5 - f * z)));
+    view.style.transform = focus ? `translate(${pan(screen.clientWidth, focus[0])}px, ${pan(H, focus[1])}px) scale(${z})` : 'none';
+  } else {
+    // Zooming inside a narrow screen would cut words off, so the whole phone grows
+    // (it still fits the width) and the content scrolls to keep the target in sight.
+    const grow = 0.3;
+    const visible = 1042 / (1.08 * (1 + grow));
+    const lift = focus ? Math.min(H - visible, Math.max(0, focus[1] * H - visible / 2)) : 0;
+    view.style.transform = `translateY(${-lift * u}px)`;
+    $('#phone').style.transform += ` scale(${1 + (focus ? grow * u : 0)})`;
+  }
+
   const pressed = s.tap !== undefined && local > s.tap + 0.1;
   for (const [name, img] of Object.entries(shots)) {
     const prev = i > 0 ? (SCENES[i - 1].after || SCENES[i - 1].shot) : null;
@@ -115,13 +136,13 @@ window.render = (t) => {
     else img.style.display = 'none';
   }
   const target = s.tap !== undefined && taps[s.shot];
-  const u = target ? (local - (s.tap - 0.6)) / 0.6 : 0;
-  tap.style.display = target && u > 0 && local < s.tap + 0.5 ? '' : 'none';
+  const near = target ? (local - (s.tap - 0.6)) / 0.6 : 0;
+  tap.style.display = target && near > 0 && local < s.tap + 0.5 ? '' : 'none';
   if (target) {
     tap.style.zIndex = 4;
     tap.style.left = `${target[0] * 100}%`;
-    tap.style.top = `calc(${target[1] * 100}% + ${(1 - out(u)) * 120}px)`;
-    tap.style.opacity = out(u);
+    tap.style.top = `calc(${target[1] * 100}% + ${(1 - out(near)) * 120}px)`;
+    tap.style.opacity = out(near);
     tap.style.transform = `scale(${local > s.tap && local < s.tap + 0.14 ? 0.7 : 1})`;
   }
 

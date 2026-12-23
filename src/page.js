@@ -2,12 +2,12 @@ import { SCHEMES, STAGES } from './data.js';
 
 // Picture and plain-words hint for each portal status.
 const TILE = {
-  not_submitted: ['you', 'You have not sent the form yet'],
-  at_institute: ['institute', 'Your college is checking it'],
-  defective: ['defective', 'Sent back to you to fix'],
-  at_district_state_ministry: ['district', 'College passed it to government officers'],
-  payment: ['payment', 'Approved, but money is not in your bank'],
-  rejected: ['rejected', 'It will not be processed'],
+  not_submitted: ['you', 'Form not sent'],
+  at_institute: ['institute', 'College is checking'],
+  defective: ['defective', 'Sent back to fix'],
+  at_district_state_ministry: ['district', 'With government officers'],
+  payment: ['payment', 'Approved, no money yet'],
+  rejected: ['rejected', 'Will not be processed'],
 };
 
 const chips = Object.entries(SCHEMES).map(([key, v], i) =>
@@ -31,14 +31,15 @@ export default `<!doctype html>
   img { display: block; max-width: 100%; height: auto; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
   h1, h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; margin: 0; line-height: 1.1; }
-  h1 { font-size: clamp(40px, 6vw, 72px); }
+  h1 { font-size: clamp(56px, 7.2vw, 96px); line-height: 1.05; }
   h2 { font-size: 28px; margin-bottom: 16px; }
   h3 { font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
   input, select, textarea { font: inherit; color: inherit; background: var(--cloud); border: 2px solid transparent; }
   input[type=text], input[type=password], textarea { display: block; width: 100%; margin-top: 4px; padding: 12px 16px; border-radius: 16px; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   button, .pill { display: inline-block; min-height: 48px; padding: 12px 28px; font: 600 16px/1.5 Inter, system-ui, sans-serif; border: 0; border-radius: 30px; cursor: pointer; text-decoration: none; background: var(--ink); color: var(--white); }
-  button:active, .pill:active { opacity: .6; }
+  button, .pill { transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
+  button:active, .pill:active { transform: scale(.97); }
   button.soft, .pill.soft { background: var(--cloud); color: var(--ink); }
 
   .top { position: sticky; top: 0; z-index: 5; background: var(--white); border-bottom: 1px solid var(--line); }
@@ -50,12 +51,13 @@ export default `<!doctype html>
   body { top: 0 !important; }
 
   .hero { background: var(--ink); color: var(--white); }
-  .hero .wrap { padding-top: 24px; padding-bottom: 24px; text-align: center; }
-  .hero .wrap > div p { margin-left: auto; margin-right: auto; }
+  .hero .wrap { padding-top: 24px; padding-bottom: 24px; }
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: end; }
+  .hero .free { font-size: 14px; color: #9e9ea0; }
   /* Desktop: landscape video, as large as fits on one screen with the headline. */
-  #demo { aspect-ratio: 16 / 9; margin: 24px auto 0; width: min(100%, max(640px, calc((100vh - 325px) * 16 / 9))); }
+  #demo { aspect-ratio: 16 / 9; margin: 24px auto 0; width: min(100%, max(640px, calc((100vh - 316px) * 16 / 9))); }
   .pill.on-dark { background: var(--white); color: var(--ink); margin-top: 16px; }
-  .hero p { margin: 8px 0 0; max-width: 32rem; }
+  .hero p { margin: 8px 0 0; }
 
   #checker { padding-top: 32px; scroll-margin-top: 60px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -67,13 +69,13 @@ export default `<!doctype html>
   .chip input, .tile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .chip span { display: block; padding: 6px 14px; font-size: 14px; border: 1px solid #cacacb; border-radius: 30px; }
   .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
-  .tiles { display: grid; gap: 8px; }
-  .tile { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; background: var(--cloud); border: 2px solid var(--cloud); border-radius: 12px; }
+  .tiles { display: grid; }
+  .tile { display: flex; align-items: center; gap: 12px; padding: 8px; border: 2px solid transparent; border-bottom: 1px solid var(--line); }
   .tile img { width: 64px; height: 64px; border-radius: 8px; }
   .tile b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; }
   .tile small { display: block; color: var(--mute); font-size: 13px; }
-  .tile:hover { border-color: #cacacb; }
-  .tile:has(input:checked) { background: var(--white); border-color: var(--ink); box-shadow: inset 6px 0 0 var(--sale); }
+  @media (hover: hover) and (pointer: fine) { .tile:hover { background: var(--cloud); } }
+  .tile:has(input:checked) { border: 2px solid var(--ink); border-radius: 12px; box-shadow: inset 6px 0 0 var(--sale); }
   .chip:has(:focus-visible), .tile:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   .answer { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; border: 2px solid var(--ink); border-radius: 16px; padding: 24px; scroll-margin-top: 68px; }
@@ -109,34 +111,49 @@ export default `<!doctype html>
   #log li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   #log button { min-height: 32px; padding: 4px 14px; font-size: 13px; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
-  footer { margin-top: 48px; padding-top: 24px; padding-bottom: 48px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
+  footer { margin-top: 64px; padding: 64px 0 40px; background: var(--ink); color: var(--white); }
+  .love { margin: 0 0 16px; font: clamp(44px, 7vw, 96px)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0; }
+  footer nav a { padding: 12px 28px; border: 1px solid #fff5; border-radius: 30px; font-weight: 600; text-decoration: none; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), background-color 160ms ease, color 160ms ease; }
+  footer nav a:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) { footer nav a:hover { background: var(--white); color: var(--ink); } }
+  footer .fine { margin: 0; padding-top: 24px; border-top: 1px solid #fff3; color: #9e9ea0; font-size: 13px; }
 
   @media (max-width: 860px) {
     .layout, .more { grid-template-columns: minmax(0, 1fr); }
     .answer { position: static; max-height: none; padding: 16px; }
     #empty { display: none; }
     .answer:has(> #empty:not([hidden])) { display: none; }
-    .hero .wrap { text-align: left; }
-    .hero .wrap > div p { margin-left: 0; }
+    .intro { grid-template-columns: minmax(0, 1fr); gap: 0; }
     #demo { aspect-ratio: 720 / 1350; width: 100%; max-width: 420px; }
   }
-  @media (max-width: 420px) { .wrap { padding: 0 16px; } .top .wrap { gap: 8px; } .top b { font-size: 18px; } #google_translate_element select { max-width: 130px; } }
+  @media (max-width: 420px) { .wrap { padding: 0 16px; } .top .wrap { gap: 8px; } .top b { font-size: 17px; } .top a { font-size: 14px; } }
+  /* No room for "Select Language" on a phone: show a language mark, with the real select invisible on top. */
+  @media (max-width: 420px) {
+    #google_translate_element { position: relative; width: 48px; height: 36px; overflow: hidden; }
+    #google_translate_element::before { content: 'A\\0905'; display: grid; place-items: center; height: 36px; border-radius: 30px; background: var(--cloud); font-weight: 600; font-size: 14px; }
+    #google_translate_element select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  }
 </style>
 
 <div class="top"><div class="wrap">
   <b class="notranslate" translate="no">ScholarStuck</b>
+  <a href="#checker">Status</a>
   <a href="#guide">Guide</a>
   <a href="https://scholarships.gov.in" target="_blank" rel="noopener">Portal</a>
   <div id="google_translate_element"></div>
 </div></div>
 
 <header class="hero"><div class="wrap">
-  <div>
+  <div class="intro">
     <h1>Where is your scholarship stuck?</h1>
-    <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
-    <a class="pill on-dark" href="#checker">Check my status</a>
+    <div>
+      <p>See who has your file, how many days are left, and get the letter to send.</p>
+      <a class="pill on-dark" href="#checker">Pick my portal status</a>
+      <p class="free">Free. No login.</p>
+    </div>
   </div>
-  <video id="demo" disablepictureinpicture autoplay muted loop playsinline preload="auto" aria-label="18 second silent tutorial. The same four steps are written under How to use it."></video>
+  <video id="demo" disablepictureinpicture autoplay muted loop playsinline preload="auto" aria-label="18 second silent tutorial. The same four steps are written under How it works."></video>
 </div></header>
 
 <main class="wrap">
@@ -147,7 +164,7 @@ export default `<!doctype html>
   </form>
 
   <section class="answer" id="answerBox" aria-live="polite">
-    <div id="empty"><img src="/you.png" alt=""><p>Pick your status and the answer appears here.</p></div>
+    <div id="empty"><img src="/you.png" alt=""><p>Your answer appears here.</p></div>
     <p id="error" role="alert" hidden></p>
     <div id="result" hidden>
       <p id="days"></p>
@@ -171,43 +188,49 @@ export default `<!doctype html>
 </div>
 
 <section id="guide">
-  <div>
-    <h2>How to use it</h2>
-    <p>This helps when your scholarship on the National Scholarship Portal is not moving.</p>
-    <ol>
-      <li><b>Pick your status.</b> Choose your scholarship, then what your portal shows.</li>
-      <li><b>See days left.</b> And who has your file right now.</li>
-      <li><b>Send the letter.</b> Copy it, fill the [brackets], give it to the officer.</li>
-      <li><b>Decode remarks.</b> Paste a confusing remark, without personal numbers.</li>
-    </ol>
-    <a class="pill" href="#checker">Check my status</a>
-  </div>
+  <h2>How it works</h2>
+  <ol>
+    <li>Pick your portal status.</li>
+    <li>See days left and who has your file.</li>
+    <li>Copy the letter, fill the [brackets], hand it in.</li>
+    <li>Paste a confusing remark to decode it.</li>
+  </ol>
 </section>
 
 <div class="more">
   <section id="follow">
-    <h2>Your follow-up diary</h2>
+    <h2>Visit diary</h2>
     <form id="logForm">
-      <label>Who did you meet, and what did they say? <input type="text" id="note" required maxlength="300"></label>
+      <label>Who did you meet? What did they say? <input type="text" id="note" required maxlength="300"></label>
       <button class="soft">Save with today's date</button>
     </form>
     <ul id="log" class="notranslate" translate="no"></ul>
-    <p class="small">Saved only in this browser.</p>
+    <p class="small">Stays in this browser.</p>
   </section>
 
   <section id="remarks">
     <h2>Confusing remark?</h2>
-    <p>AI can explain an officer's remark in plain words.</p>
     <form id="ai">
       <label>Officer remark <textarea id="remark" rows="3" maxlength="500" required placeholder="Example: Income certificate not clear"></textarea></label>
-      <p class="small">Sent to Google Gemini. Do not type names, Aadhaar, bank or application numbers. AI can be wrong.</p>
-      <button class="soft" id="explain">Explain</button>
+      <p class="small">Sent to Google Gemini. No names or ID numbers. AI can be wrong.</p>
+      <button class="soft" id="explain">Explain this remark</button>
     </form>
     <pre id="answer" aria-live="polite"></pre>
   </section>
 </div>
 </main>
-<footer class="wrap">Unofficial student project, not a government website. Deadlines are re-read from scholarships.gov.in every 6 hours. State scholarship portals are not covered.</footer>
+<footer>
+  <div class="wrap">
+    <p class="love">Made with love,<br>for the masses.</p>
+    <p>Built by <b class="notranslate" translate="no">Dhruval Bhinsara</b>.</p>
+    <nav aria-label="Links">
+      <a href="https://dhruvalbhinsara.vercel.app/" target="_blank" rel="noopener">Portfolio</a>
+      <a href="https://sariv-web.vercel.app/" target="_blank" rel="noopener">SARIV</a>
+      <a href="https://github.com/DhruvalBhinsara1" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <p class="fine">Unofficial, not a government website. Dates read from scholarships.gov.in every 6 hours. State portals not covered.</p>
+  </div>
+</footer>
 
 <script>
 const el = (id) => document.getElementById(id);
