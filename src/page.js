@@ -99,7 +99,7 @@ export default `<!doctype html>
   .small { font-size: 13px; color: var(--mute); }
 
   #guide { padding-top: 48px; scroll-margin-top: 60px; max-width: 40rem; }
-  video { cursor: pointer; display: block; width: 100%; height: auto; background: var(--ink); border-radius: 16px; }
+  video { pointer-events: none; display: block; width: 100%; height: auto; background: var(--ink); border-radius: 16px; }
   #guide ol { padding-left: 20px; } #guide li { padding: 6px 0; }
   .more { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 48px; }
   .more section { scroll-margin-top: 76px; }
@@ -132,11 +132,11 @@ export default `<!doctype html>
 
 <header class="hero"><div class="wrap">
   <div>
-    <h1>Scholarship stuck? Get it moving.</h1>
+    <h1>Where is your scholarship stuck?</h1>
     <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
     <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
-  <video id="demo" tabindex="0" title="Tap to pause or play" autoplay muted loop playsinline preload="auto" aria-label="18 second silent tutorial. The same four steps are written under How to use it."></video>
+  <video id="demo" disablepictureinpicture autoplay muted loop playsinline preload="auto" aria-label="18 second silent tutorial. The same four steps are written under How to use it."></video>
 </div></header>
 
 <main class="wrap">
@@ -287,11 +287,6 @@ narrow.addEventListener('change', () => { pickCut(); if (el('demo').autoplay) el
 
 // Moving pictures stay still for people who ask their device for less motion.
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el('demo').autoplay = false; el('demo').pause(); }
-// No control bar, so a tap (or Enter / Space) pauses and plays.
-const toggle = () => { const v = el('demo'); if (v.paused) v.play(); else v.pause(); };
-el('demo').onclick = toggle;
-el('demo').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
-
 let log = [];
 try { log = JSON.parse(localStorage.getItem('log')) || []; } catch {}
 function saveLog() {

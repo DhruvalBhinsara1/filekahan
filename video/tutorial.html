@@ -19,6 +19,8 @@
   #screen { position: relative; width: 470px; height: 940px; border-radius: 60px; overflow: hidden; background: #fff; }
   #screen img { position: absolute; inset: 0; width: 470px; height: 940px; }
   #tap { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: #d3000566; border: 4px solid #d30005; }
+  #pop { position: absolute; z-index: 3; box-shadow: 0 14px 34px #0004; }
+  #ring { position: absolute; z-index: 4; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 6px solid #d30005; }
   #hero { position: absolute; left: -130px; width: 980px; top: 520px; }
   #bar { display: none; }
   /* Desktop cut (?wide): words on the left, a browser window on the right. */
@@ -61,7 +63,7 @@
 // One clock: render(t) draws any moment, for playback and frame export alike.
 const DURATION = 18;
 const SCENES = [
-  { at: 2.6, title: 'Pick your status', sub: 'Choose what your portal shows', shot: 'pick', tap: 1.9 },
+  { at: 2.6, title: 'Pick your status', sub: 'Choose what your portal shows', shot: 'pick', after: 'picked', tap: 1.9 },
   { at: 6.0, title: 'See days left', sub: 'And who has your file', shot: 'answer' },
   { at: 9.0, title: 'Send the letter', sub: 'Copy, fill the brackets, send', shot: 'copy', after: 'copied', tap: 1.3 },
   { at: 12.2, title: 'Decode remarks', sub: 'AI explains in plain words', shot: 'remark' },
@@ -74,11 +76,13 @@ const $ = (s) => document.querySelector(s);
 
 const screen = $('#screen');
 const wide = document.documentElement.classList.contains('wide');
-const names = ['pick', 'answer', 'copy', 'copied', 'remark'];
+const names = ['pick', 'picked', 'answer', 'copy', 'copied', 'remark'];
 const shots = Object.fromEntries(names.map((n) => [n, Object.assign(new Image(), { src: `screens/${wide ? 'wide-' : ''}${n}.png` })]));
 screen.append(...Object.values(shots));
 const tap = Object.assign(document.createElement('div'), { id: 'tap' });
 screen.append(tap);
+const [pop, ring] = ['pop', 'ring'].map((id) => Object.assign(document.createElement('div'), { id }));
+screen.append(pop, ring);
 
 window.render = (t) => {
   const taps = window.TAPS || {};
@@ -102,7 +106,7 @@ window.render = (t) => {
   cap.style.transform = `translateY(${i === 0 ? 0 : (1 - out(local / 0.5)) * 36}px)`;
   $('#phone').style.transform = `translateY(${(1 - out((t - 2.7) / 0.7)) * 260}px) scale(${wide ? 1 : 1.08})`;
 
-  const pressed = s.tap !== undefined && local > s.tap + 0.2;
+  const pressed = s.tap !== undefined && local > s.tap + 0.1;
   for (const [name, img] of Object.entries(shots)) {
     const prev = i > 0 ? (SCENES[i - 1].after || SCENES[i - 1].shot) : null;
     const current = pressed && s.after ? s.after : s.shot;
@@ -114,11 +118,32 @@ window.render = (t) => {
   const u = target ? (local - (s.tap - 0.6)) / 0.6 : 0;
   tap.style.display = target && u > 0 && local < s.tap + 0.5 ? '' : 'none';
   if (target) {
-    tap.style.zIndex = 3;
+    tap.style.zIndex = 4;
     tap.style.left = `${target[0] * 100}%`;
     tap.style.top = `calc(${target[1] * 100}% + ${(1 - out(u)) * 120}px)`;
     tap.style.opacity = out(u);
     tap.style.transform = `scale(${local > s.tap && local < s.tap + 0.14 ? 0.7 : 1})`;
+  }
+
+  // The clicked thing answers: pressed in, then springs back, with a ring spreading out.
+  const k = target ? local - s.tap : -1;
+  const shown = pressed && s.after ? s.after : s.shot;
+  pop.style.display = k >= 0 && k < 0.9 ? '' : 'none';
+  ring.style.display = k >= 0 && k < 0.5 ? '' : 'none';
+  if (k >= 0 && k < 0.9) {
+    const [cx, cy, w, h] = taps[shown] || target;
+    const W = screen.clientWidth, H = screen.clientHeight;
+    const left = (cx - w / 2) * W, top = (cy - h / 2) * H;
+    const scale = k < 0.12 ? 1 - 0.08 * (k / 0.12) : 1 - 0.08 * Math.exp(-(k - 0.12) * 6) * Math.cos((k - 0.12) * 20);
+    Object.assign(pop.style, {
+      left: `${left}px`, top: `${top}px`, width: `${w * W}px`, height: `${h * H}px`,
+      background: `url(${shots[shown].src}) -${left}px -${top}px / ${W}px ${H}px`,
+      borderRadius: s.shot === 'copy' ? '999px' : '18px', transform: `scale(${scale})`,
+    });
+    ring.style.left = `${cx * 100}%`;
+    ring.style.top = `${cy * 100}%`;
+    ring.style.transform = `scale(${1 + 2 * out(k / 0.5)})`;
+    ring.style.opacity = 1 - clamp(k / 0.5);
   }
 };
 window.DURATION = DURATION;

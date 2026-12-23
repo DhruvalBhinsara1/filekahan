@@ -48,7 +48,7 @@ try {
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.protocol === 'file:') window.EXPORT = true" });
   const show = (js) => run(`(async () => { ${js}; await new Promise(r => setTimeout(r, 900)); })()`);
-  const centre = (selector) => run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerHeight]; })()`);
+  const centre = (selector) => run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerHeight, r.width / innerWidth, r.height / innerHeight]; })()`);
 
   for (const { name, prefix, query, view, canvas } of CUTS) {
     // 1. Real screens of the site.
@@ -61,14 +61,19 @@ try {
     const narrow = view[3];
 
     await show(narrow ? `document.querySelector('.tiles').closest('fieldset').scrollIntoView(); scrollBy(0, -90)` : `checker.scrollIntoView()`);
-    taps.pick = await centre('input[value=at_institute] ~ span');
+    taps.pick = await centre('.tile:has(input[value=at_institute])');
     await shot('pick');
+    // Selected look without moving the page: setting .checked fires no events.
+    await show(`document.querySelector('input[value=at_institute]').checked = true`);
+    await shot('picked');
+    await show(`document.querySelector('input[value=at_institute]').checked = false`);
     await show(`document.querySelector('input[value=at_institute]').click(); await new Promise(r => setTimeout(r, 1500)); ${narrow ? 'answerBox.scrollIntoView()' : 'checker.scrollIntoView()'}`);
     await shot('answer');
     await show(`document.getElementById('copy').scrollIntoView({ block: 'center' })`);
     taps.copy = await centre('#copy');
     await shot('copy');
     await show(`document.getElementById('copy').click()`);
+    taps.copied = await centre('#copy');
     await shot('copied');
     // The AI can be busy; try a few times and never film an error message.
     for (let tries = 1; ; tries++) {
