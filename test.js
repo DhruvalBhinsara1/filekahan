@@ -7,6 +7,9 @@ const url = new URL(process.env.MCP_URL ?? 'http://localhost:8787/mcp');
 const token = readFileSync('.dev.vars', 'utf8').match(/^MCP_TOKEN=(.*)$/m)[1];
 
 assert.equal((await fetch(url, { method: 'POST' })).status, 401);
+for (const path of ['/', '/documents', '/help', '/privacy', '/terms', '/style.css', '/home.js', '/docs.js', '/checks.js'])
+  assert.equal((await fetch(new URL(path, url))).status, 200, path);
+assert.equal((await fetch(new URL('/nope', url))).status, 404);
 
 const client = new Client({ name: 'test', version: '1.0.0' });
 await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${token}` } } }));

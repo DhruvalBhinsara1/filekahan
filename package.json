@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node --test logic.test.js", "test:e2e": "node test.js",
+    "test": "node --test logic.test.js", "test:e2e": "node test.js", "test:screens": "node screens.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

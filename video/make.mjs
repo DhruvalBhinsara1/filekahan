@@ -1,10 +1,11 @@
 // Rebuild public/tutorial.mp4 (phone) and tutorial-wide.mp4 (desktop): real screens from the live site, then one frame at a time.
 // Needs Google Chrome and ffmpeg. Run: node video/make.mjs
-import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openChrome, sleep } from '../chrome.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE = process.env.SITE ?? 'https://ai-mcp-server.ai-mcp-server.workers.dev/';
@@ -14,30 +15,8 @@ const frames = join(tmp, 'frames');
 mkdirSync(frames);
 mkdirSync(join(here, 'screens'), { recursive: true });
 
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profile')}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank']);
-const port = await new Promise((resolve, reject) => {
-  chrome.stderr.on('data', (d) => { const m = String(d).match(/127\.0\.0\.1:(\d+)/); if (m) resolve(m[1]); });
-  setTimeout(() => reject(new Error('Chrome did not start')), 20000);
-});
-const [page] = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter((p) => p.type === 'page');
-const ws = new WebSocket(page.webSocketDebuggerUrl);
-await new Promise((r) => { ws.onopen = r; });
-let id = 0;
-const waiting = new Map();
-ws.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m); waiting.delete(m.id); };
-const send = (method, params = {}) => new Promise((resolve, reject) => {
-  waiting.set(++id, (m) => (m.error ? reject(new Error(m.error.message)) : resolve(m.result)));
-  ws.send(JSON.stringify({ id, method, params }));
-});
-const run = async (expression) => {
-  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-  return r.result.value;
-};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const size = (width, height, deviceScaleFactor, mobile) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile });
-const snap = async (file) => writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+const chrome = await openChrome();
+const { send, run, size, snap } = chrome;
 
 try {
   // A desktop cut and a phone cut, each with real screens taken at that size.
@@ -78,15 +57,25 @@ try {
     await shot('copied');
     // The AI can be busy; try a few times and never film an error message.
     for (let tries = 1; ; tries++) {
-      await show(`remark.value = 'Income certificate not clear'; answer.textContent = ''; ai.requestSubmit(); await new Promise(r => setTimeout(r, 9000))`);
-      const text = await run('answer.textContent');
-      if (text.length > 80 && !/busy|Too many|limit|reach/.test(text.slice(0, 60))) break;
-      if (tries === 4) throw new Error(`AI unavailable: ${text}`);
+      await show(`remark.value = 'Income certificate not clear'; ai.requestSubmit(); await new Promise(r => setTimeout(r, 9000))`);
+      if (await run(`!!answer.querySelector('.card:not(.loading):not(.error)')`)) break;
+      if (tries === 4) throw new Error(`AI unavailable: ${await run('answer.textContent')}`);
       await sleep(10000);
     }
-    await show(`remarks.scrollIntoView(); ${narrow ? 'scrollBy(0, -70)' : ''}`);
+    await show(narrow ? `answer.scrollIntoView(); scrollBy(0, -70)` : `remarks.scrollIntoView()`);
     taps.remark = await centre('#answer');
     await shot('remark');
+
+    // The documents page, with made-up sample names.
+    await send('Page.navigate', { url: new URL('documents', SITE).href });
+    await sleep(3000);
+    await show(`document.documentElement.style.scrollBehavior = 'auto';
+      for (const [k, v] of [['aadhaar', 'Asha Kiran Patel'], ['bank', 'A. K. Patel'], ['marksheet', 'Patel Asha Kiran'], ['portal', 'Asha Kiran Patel']]) nameForm.elements[k].value = v;
+      nameForm.dispatchEvent(new Event('input'));
+      await new Promise(r => setTimeout(r, 500));
+      ${narrow ? 'nameResult.scrollIntoView(); scrollBy(0, -250)' : 'names.scrollIntoView()'}`);
+    taps.names = await centre('#nameResult');
+    await shot('names');
 
     // 2. The animation, frame by frame.
     await size(...canvas, 1, false);
@@ -104,7 +93,6 @@ try {
     console.log(`wrote public/${name}.mp4`);
   }
 } finally {
-  chrome.kill();
-  await sleep(500);
-  rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
+  await chrome.close();
+  rmSync(tmp, { recursive: true, force: true });
 }

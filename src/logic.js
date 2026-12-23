@@ -43,3 +43,18 @@ export function explainStatus(scheme, stage, live) {
 
 // Aadhaar, bank, phone and application numbers must not reach the AI.
 export const redact = (text) => text.replace(/\d(?:[\s-]?\d){7,}/g, '[number removed]');
+
+// The model is asked for JSON; trust nothing about its shape.
+export function parseExplanation(raw) {
+  const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const text = (v) => (typeof v === 'string' ? v.trim().slice(0, 400) : '');
+  const items = (v) => (Array.isArray(v) ? v.map(text).filter(Boolean).slice(0, 4) : []);
+  if (!text(data?.meaning)) throw new Error('AI returned no explanation');
+  return { meaning: text(data.meaning), checks: items(data.checks), steps: items(data.steps) };
+}
+
+export const formatExplanation = ({ meaning, checks, steps }) => [
+  `What it means: ${meaning}`,
+  checks.length ? `Check:\n${checks.map((c) => `- ${c}`).join('\n')}` : '',
+  steps.length ? `Do next:\n${steps.map((c, i) => `${i + 1}. ${c}`).join('\n')}` : '',
+].filter(Boolean).join('\n\n');

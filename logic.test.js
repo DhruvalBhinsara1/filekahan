@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { nextDeadline, draftLetter, explainStatus, redact } from './src/logic.js';
+import { nextDeadline, draftLetter, explainStatus, redact, parseExplanation, formatExplanation } from './src/logic.js';
 import { SCHEMES, STAGES } from './src/data.js';
+import { compareNames, jpegToPdf, makeIcs } from './public/checks.js';
 import { parseDates } from './src/refresh.js';
 
 test('counts days, including the last day and a passed date', () => {
@@ -44,4 +45,40 @@ test('long ID numbers are removed, dates and short numbers stay', () => {
   assert.equal(redact('Aadhaar 1234 5678 9012 mismatch'), 'Aadhaar [number removed] mismatch');
   assert.equal(redact('account 00112233445 closed'), 'account [number removed] closed');
   assert.equal(redact('income above 250000 in 2026'), 'income above 250000 in 2026');
+});
+
+test('AI output is checked before it reaches the page', () => {
+  const ok = parseExplanation('{"meaning":" Photo is blurry ","checks":["a",2,""],"steps":["1","2","3","4","5"]}');
+  assert.deepEqual(ok, { meaning: 'Photo is blurry', checks: ['a'], steps: ['1', '2', '3', '4'] });
+  assert.match(formatExplanation(ok), /Do next:\n1\. 1/);
+  assert.throws(() => parseExplanation('not json'));
+  assert.throws(() => parseExplanation({ checks: [] }));
+});
+
+test('name differences are told apart', () => {
+  const level = (a, b) => compareNames(a, b)?.text;
+  assert.equal(level('Asha Kiran Patel', 'Asha Kiran Patel'), 'Exact match');
+  assert.equal(level('Asha Kiran Patel', 'ASHA KIRAN  PATEL'), 'Only capitals, dots or spacing differ');
+  assert.equal(level('Asha Kiran Patel', 'Patel Asha Kiran'), 'Same words, different order');
+  assert.equal(level('Asha Kiran Patel', 'A. K. Patel'), 'Initial used instead of the full name');
+  assert.equal(level('Asha Kiran Patel', 'Asha Patel'), 'Part of the name is missing');
+  assert.equal(level('Asha Kiran Patel', 'Aasha Kiran Patel'), 'Spelling is different');
+  assert.equal(compareNames('Asha', ''), null);
+});
+
+test('the PDF wrapper points at its own objects', () => {
+  const pdf = Buffer.from(jpegToPdf(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), 1200, 1600)).toString('latin1');
+  assert.ok(pdf.startsWith('%PDF-1.4') && pdf.trimEnd().endsWith('%%EOF'));
+  const offsets = [...pdf.matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
+  assert.equal(offsets.length, 5);
+  offsets.forEach((o, i) => assert.ok(pdf.startsWith(`${i + 1} 0 obj`, o)));
+  assert.ok(pdf.startsWith('xref', Number(pdf.match(/startxref\n(\d+)/)[1])));
+});
+
+test('calendar entry has the date and a reminder', () => {
+  const ics = makeIcs('2027-01-15', 'Last date, institute', new Date('2026-12-23T00:00:00Z'));
+  assert.match(ics, /DTSTART;VALUE=DATE:20270115\r\n/);
+  assert.match(ics, /DTSTAMP:20261223T000000Z/);
+  assert.match(ics, /SUMMARY:Last date\\, institute/);
+  assert.match(ics, /TRIGGER:-P3D/);
 });

@@ -1,6 +1,6 @@
 # ScholarStuck
 
-Helps students whose National Scholarship Portal (NSP) application is stuck: who has it, days left, what to do, and a follow-up letter. A web page plus an MCP server, on Cloudflare Workers.
+Helps students whose National Scholarship Portal (NSP) application is stuck: who has it, days left, what to do, and a follow-up letter. A small website plus an MCP server, on Cloudflare Workers.
 
 Live: https://ai-mcp-server.ai-mcp-server.workers.dev/
 
@@ -13,20 +13,24 @@ Unofficial. It does not read the portal; you pick the status shown there. A cron
 | `explain_status` | stage, who holds it, next step, contacts | no |
 | `next_deadline` | official last date and days left | no |
 | `draft_escalation` | follow-up letter with placeholders | no |
-| `explain_remark` | officer remark in plain words | Gemini |
+| `explain_remark` | officer remark in plain words | Workers AI |
 
 The rules are plain code on purpose: a model should not guess dates or procedure.
 
-## Public AI box
+## Pages
 
-The page calls `POST /api/remark` without a token. Limits: 5 a minute per visitor, 200 a day in total, 500 characters, long numbers removed before the text reaches Gemini. `/mcp` stays token-locked.
+`/` status checker, AI remark explainer, visit diary. `/documents` shrinks a scan to the upload limit and compares names, all in the browser. `/help`, `/privacy`, `/terms`.
+
+## AI
+
+The remark explainer uses Llama 3.3 on Cloudflare Workers AI (no API key, no training on the text). The page calls `POST /api/remark` without a token: 5 a minute per visitor, 150 a day in total, 500 characters, long numbers removed first. `/mcp` stays token-locked.
 
 ## Run
 
     npm install
-    printf 'GEMINI_API_KEY=your-key\nMCP_TOKEN=any-long-random-text\n' > .dev.vars
+    printf 'MCP_TOKEN=any-long-random-text\n' > .dev.vars
     npm test            # unit tests
-    npm run dev
+    npm run dev         # AI calls run on your Cloudflare account, so log in first
     npm run test:e2e    # second terminal
 
 ## Figures
@@ -41,7 +45,7 @@ Original 3D models written as text in `figures/*.sculta`, built with [sculta](ht
 
 ## Deploy
 
-Connect this repo in Cloudflare (Workers & Pages > the worker > Settings > Builds). Each push to `main` deploys. Set `GEMINI_API_KEY` and `MCP_TOKEN` as worker secrets.
+Connect this repo in Cloudflare (Workers & Pages > the worker > Settings > Builds). Each push to `main` deploys. Set `MCP_TOKEN` as a worker secret.
 
 ## Connect an MCP client
 
