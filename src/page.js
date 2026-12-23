@@ -96,7 +96,7 @@ export default `<!doctype html>
   .small { font-size: 13px; color: var(--mute); }
 
   #guide { padding-top: 48px; scroll-margin-top: 60px; max-width: 40rem; }
-  video { display: block; width: 100%; height: auto; background: var(--ink); border-radius: 16px; }
+  video { cursor: pointer; display: block; width: 100%; height: auto; background: var(--ink); border-radius: 16px; }
   #guide ol { padding-left: 20px; } #guide li { padding: 6px 0; }
   .more { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 48px; }
   .more section { scroll-margin-top: 76px; }
@@ -132,7 +132,7 @@ export default `<!doctype html>
     <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
     <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
-  <video id="demo" autoplay controls muted loop playsinline preload="auto" poster="/tutorial.jpg" width="1080" height="1350" aria-label="18 second silent tutorial. The same four steps are written under How to use it."><source src="/tutorial.mp4" type="video/mp4"></video>
+  <video id="demo" tabindex="0" title="Tap to pause or play" autoplay muted loop playsinline preload="auto" poster="/tutorial.jpg" width="1080" height="1350" aria-label="18 second silent tutorial. The same four steps are written under How to use it."><source src="/tutorial.mp4" type="video/mp4"></video>
 </div></header>
 
 <main class="wrap">
@@ -274,6 +274,10 @@ el('copy').onclick = async () => {
 
 // Moving pictures stay still for people who ask their device for less motion.
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el('demo').autoplay = false; el('demo').pause(); }
+// No control bar, so a tap (or Enter / Space) pauses and plays.
+const toggle = () => { const v = el('demo'); if (v.paused) v.play(); else v.pause(); };
+el('demo').onclick = toggle;
+el('demo').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
 
 let log = [];
 try { log = JSON.parse(localStorage.getItem('log')) || []; } catch {}
