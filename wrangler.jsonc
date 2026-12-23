@@ -3,5 +3,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [{ "binding": "DATES", "id": "765a9fe406784c68a27b2e1f8e9c8c64" }],
+  "triggers": { "crons": ["17 */6 * * *"] },
   "assets": { "directory": "./public" }
 }

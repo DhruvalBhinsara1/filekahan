@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { nextDeadline, draftLetter, explainStatus } from './src/logic.js';
 import { SCHEMES, STAGES } from './src/data.js';
+import { parseDates } from './src/refresh.js';
 
 test('counts days, including the last day and a passed date', () => {
   assert.equal(nextDeadline('general', 'at_institute', '2027-01-15').daysLeft, 0);
@@ -20,4 +21,21 @@ test('every scheme and stage works; unknown input is refused', () => {
     for (const stage of Object.keys(STAGES)) assert.ok(explainStatus(scheme, stage) && draftLetter(scheme, stage).includes('[APPLICATION ID]'));
   assert.equal(explainStatus('general', 'nope'), null);
   assert.equal(draftLetter('nope', 'payment'), null);
+});
+
+const span = (label, date) => `<span>${label}  Open till : ${date} </span>`;
+const scheme = (name, student) => `<h6> ${name}</h6><!-- <h6>old</h6> -->${span('Student Application', student)}${span('Defective Application Verification', '15-01-2027')}${span('Institute Verification', '15-01-2027')}${span('DNO/SNO/MNO Verification', '31-01-2027')}`;
+
+test('reads dates from the official page layout and refuses a broken page', () => {
+  const html = Array.from({ length: 10 }, (_, i) => scheme(`Scheme ${i}`, '31-12-2026')).join('') + scheme('National Means Cum Merit Scholarship', '30-11-2026');
+  const dates = parseDates(html);
+  assert.equal(dates.general.student, '2026-12-31');
+  assert.equal(dates.nmms.student, '2026-11-30');
+  assert.throws(() => parseDates('<html>maintenance</html>'));
+});
+
+test('fetched dates win over the built-in ones', () => {
+  const live = { updated: '2027-01-02', dates: { general: { institute: '2027-02-01' } } };
+  assert.equal(nextDeadline('general', 'at_institute', '2027-01-31', live).date, '2027-02-01');
+  assert.equal(nextDeadline('nmms', 'at_institute', '2027-01-31', live).date, '2026-11-30');
 });

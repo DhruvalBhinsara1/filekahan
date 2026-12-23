@@ -3,20 +3,22 @@ import { CHECKED, SCHEMES, STAGES, SOURCES, HELP } from './data.js';
 // Deadlines are Indian dates.
 export const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
-export function nextDeadline(scheme, stage, today = todayIST()) {
+// `live` is what refresh.js stored; the hand-checked SCHEMES are the fallback.
+export function nextDeadline(scheme, stage, today = todayIST(), live) {
   const key = STAGES[stage]?.deadline;
   if (!key || !SCHEMES[scheme]) return null;
-  const date = SCHEMES[scheme][key];
+  const fresh = live?.dates?.[scheme];
+  const date = (fresh ?? SCHEMES[scheme])[key];
   const daysLeft = Math.round((Date.parse(date) - Date.parse(today)) / 864e5);
-  return { date, daysLeft, passed: daysLeft < 0, checked: CHECKED, source: SOURCES.dates };
+  return { date, daysLeft, passed: daysLeft < 0, checked: fresh ? live.updated : CHECKED, source: SOURCES.dates };
 }
 
-export function draftLetter(scheme, stage) {
+export function draftLetter(scheme, stage, live) {
   if (!STAGES[stage] || !SCHEMES[scheme]) return null;
   const to = stage === 'at_institute' || stage === 'defective' ? 'The Institute Nodal Officer, [INSTITUTE NAME]'
     : stage === 'at_district_state_ministry' ? 'The District / State / Ministry Nodal Officer'
     : 'The Grievance Redressal Officer';
-  const deadline = nextDeadline(scheme, stage);
+  const deadline = nextDeadline(scheme, stage, todayIST(), live);
   return `To: ${to}
 Subject: NSP application [APPLICATION ID] - ${STAGES[stage].label}
 
@@ -33,8 +35,8 @@ Thank you,
 [PHONE]`;
 }
 
-export function explainStatus(scheme, stage) {
+export function explainStatus(scheme, stage, live) {
   if (!STAGES[stage] || !SCHEMES[scheme]) return null;
   const { deadline: _, ...info } = STAGES[stage];
-  return { ...info, deadline: nextDeadline(scheme, stage), help: HELP, sources: SOURCES };
+  return { ...info, deadline: nextDeadline(scheme, stage, todayIST(), live), help: HELP, sources: SOURCES };
 }

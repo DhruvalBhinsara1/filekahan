@@ -4,7 +4,7 @@ Helps students whose National Scholarship Portal (NSP) application is stuck: who
 
 Live: https://ai-mcp-server.ai-mcp-server.workers.dev/
 
-Unofficial. It does not read the portal; you pick the status shown there. Dates and contacts are copied by hand from scholarships.gov.in into `src/data.js`.
+Unofficial. It does not read the portal; you pick the status shown there. A cron job re-reads deadlines from scholarships.gov.in every 6 hours into Workers KV (`src/refresh.js`); if the site is down or its layout changes, the last good dates stay. Statuses and contacts are copied by hand into `src/data.js`.
 
 ## MCP tools
 

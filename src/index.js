@@ -2,7 +2,8 @@ import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 import page from './page.js';
 import { SCHEMES, STAGES } from './data.js';
-import { explainStatus, nextDeadline, draftLetter } from './logic.js';
+import { explainStatus, nextDeadline, draftLetter, todayIST } from './logic.js';
+import { readLive, refresh } from './refresh.js';
 
 const MODEL = 'gemini-flash-lite-latest';
 
@@ -21,15 +22,15 @@ async function gemini(env, prompt) {
   return reply(text);
 }
 
-function buildServer(env) {
+function buildServer(env, live) {
   const server = new McpServer({ name: 'scholarstuck', version: '1.0.0' });
   const inputSchema = z.object({ scheme: z.enum(Object.keys(SCHEMES)), stage: z.enum(Object.keys(STAGES)) });
   const add = (name, description, run) =>
     server.registerTool(name, { description, inputSchema }, ({ scheme, stage }) => reply(run(scheme, stage)));
 
-  add('explain_status', 'Explain an NSP scholarship application stage: who holds it, what to do, who to contact', explainStatus);
-  add('next_deadline', 'Official last date for this NSP scheme and stage, with days left', (scheme, stage) => nextDeadline(scheme, stage) ?? 'No deadline applies to this stage.');
-  add('draft_escalation', 'Draft a follow-up letter about a stuck NSP application, with placeholders for personal details', draftLetter);
+  add('explain_status', 'Explain an NSP scholarship application stage: who holds it, what to do, who to contact', (scheme, stage) => explainStatus(scheme, stage, live));
+  add('next_deadline', 'Official last date for this NSP scheme and stage, with days left', (scheme, stage) => nextDeadline(scheme, stage, todayIST(), live) ?? 'No deadline applies to this stage.');
+  add('draft_escalation', 'Draft a follow-up letter about a stuck NSP application, with placeholders for personal details', (scheme, stage) => draftLetter(scheme, stage, live));
 
   server.registerTool(
     'explain_remark',
@@ -44,21 +45,27 @@ function buildServer(env) {
 }
 
 export default {
-  fetch(request, env) {
+  async scheduled(_event, env) {
+    await refresh(env, await readLive(env));
+  },
+  async fetch(request, env, ctx) {
     const { pathname, searchParams } = new URL(request.url);
     if (pathname === '/') return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    const live = await readLive(env);
+    // The cron does this; this covers a fresh install or a missed run.
+    if (!live || Date.now() - Date.parse(live.tried) > 864e5) ctx.waitUntil(refresh(env, live));
     // Public on purpose: static rules only, no AI, no personal data.
     if (pathname === '/api') {
       const scheme = searchParams.get('scheme');
       const stage = searchParams.get('stage');
-      const status = explainStatus(scheme, stage);
-      return status ? Response.json({ ...status, letter: draftLetter(scheme, stage) }) : new Response('Unknown scheme or stage', { status: 400 });
+      const status = explainStatus(scheme, stage, live);
+      return status ? Response.json({ ...status, letter: draftLetter(scheme, stage, live) }) : new Response('Unknown scheme or stage', { status: 400 });
     }
     if (pathname !== '/mcp') return new Response('Not found', { status: 404 });
     // Without this, anyone with the URL spends your Gemini quota.
     if (!env.MCP_TOKEN || request.headers.get('authorization') !== `Bearer ${env.MCP_TOKEN}`) {
       return new Response('Unauthorized', { status: 401 });
     }
-    return createMcpHandler(() => buildServer(env)).fetch(request);
+    return createMcpHandler(() => buildServer(env, live)).fetch(request);
   },
 };

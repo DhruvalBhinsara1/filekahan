@@ -1,4 +1,4 @@
-import { SCHEMES, STAGES, CHECKED } from './data.js';
+import { SCHEMES, STAGES } from './data.js';
 
 // Picture and plain-words hint for each portal status tile.
 const TILE = {
@@ -126,6 +126,7 @@ export default `<!doctype html>
   </ol>
   <div>
     <p id="days"></p>
+    <p id="asof"></p>
     <p><b>Who has it:</b> <span id="holder"></span></p>
     <p id="meaning"></p>
     <p><b>Do this:</b> <span id="next"></span></p>
@@ -170,7 +171,7 @@ export default `<!doctype html>
 </section>
 </div>
 </main>
-<footer class="wrap">Unofficial student project, not a government website. Dates checked ${CHECKED} on scholarships.gov.in. State scholarship portals are not covered.</footer>
+<footer class="wrap">Unofficial student project, not a government website. Deadlines are re-read from scholarships.gov.in every 6 hours. State scholarship portals are not covered.</footer>
 
 <script>
 const el = (id) => document.getElementById(id);
@@ -190,6 +191,7 @@ el('check').onsubmit = async (e) => {
   const d = s.deadline;
   el('days').classList.toggle('late', !!d?.passed);
   el('days').textContent = !d ? 'No portal deadline for this stage' : d.passed ? 'Deadline passed on ' + d.date + '. Check the portal for an extension.' : d.daysLeft + ' days left (last date ' + d.date + ')';
+  el('asof').textContent = d ? 'Date taken from scholarships.gov.in on ' + d.checked : '';
   for (const k of ['holder', 'meaning', 'next']) el(k).textContent = s[k];
   el('letter').value = s.letter;
   el('help').replaceChildren(...s.help.map(item));
