@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { openChrome, sleep } from '../chrome.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SITE = process.env.SITE ?? 'https://ai-mcp-server.ai-mcp-server.workers.dev/';
+const SITE = process.env.SITE ?? 'https://filekahan.ai-mcp-server.workers.dev/';
 const FPS = 30;
 const tmp = mkdtempSync(join(tmpdir(), 'tutorial-'));
 const frames = join(tmp, 'frames');

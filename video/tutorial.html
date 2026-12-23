@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>ScholarStuck tutorial</title>
+<title>FileKahan tutorial</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600&display=swap">
 <style>
   * { margin: 0; box-sizing: border-box; }
@@ -24,6 +24,8 @@
   #ring { position: absolute; z-index: 4; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 6px solid #d30005; }
   #hero { position: absolute; left: -130px; width: 980px; top: 520px; }
   #bar { display: none; }
+  #logo { position: absolute; left: 285px; top: 220px; width: 150px; height: 150px; outline: 1px solid #fff3; border-radius: 36px; }
+  .wide #logo { left: 890px; top: 50px; width: 140px; height: 140px; }
   /* Desktop cut (?wide): words on the left, a browser window on the right. */
   .wide body, .wide #stage { width: 1920px; height: 1080px; }
   .wide .cap { left: 60px; right: auto; width: 470px; top: 300px; text-align: left; }
@@ -51,13 +53,14 @@
   </div>
   <div class="layer" id="light">
     <div class="cap"></div>
-    <div id="phone"><div id="bar"><b></b><b></b><b></b><span>ai-mcp-server.ai-mcp-server.workers.dev</span></div><div id="screen"></div></div>
+    <div id="phone"><div id="bar"><b></b><b></b><b></b><span>filekahan.ai-mcp-server.workers.dev</span></div><div id="screen"></div></div>
   </div>
   <div class="layer dark" id="outro">
+    <img id="logo" src="../public/icon.svg" alt="">
     <h1 style="position:absolute;top:420px;width:100%;font-size:150px">Get it<br>moving.</h1>
-    <p style="position:absolute;top:790px;width:100%;font-weight:600">ScholarStuck by Dhruval Bhinsara</p>
-    <p style="position:absolute;top:860px;width:100%;color:#9e9ea0;font-size:30px">ai-mcp-server.ai-mcp-server.workers.dev</p>
-    <p style="position:absolute;top:1230px;width:100%;color:#707072;font-size:24px">Unofficial student project</p>
+    <p style="position:absolute;top:790px;width:100%;font-weight:600">FileKahan by Dhruval Bhinsara</p>
+    <p style="position:absolute;top:860px;width:100%;color:#9e9ea0;font-size:30px">filekahan.ai-mcp-server.workers.dev</p>
+    <p style="position:absolute;top:1230px;width:100%;color:#707072;font-size:24px">Free NSP scholarship helper. Not a government website.</p>
   </div>
 </div>
 <script>

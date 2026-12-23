@@ -50,7 +50,7 @@ async function publicRemark(request, env) {
 }
 
 function buildServer(env, live) {
-  const server = new McpServer({ name: 'scholarstuck', version: '1.0.0' });
+  const server = new McpServer({ name: 'filekahan', version: '1.0.0' });
   const inputSchema = z.object({ scheme: z.enum(Object.keys(SCHEMES)), stage: z.enum(Object.keys(STAGES)) });
   const add = (name, description, run) =>
     server.registerTool(name, { description, inputSchema }, ({ scheme, stage }) => reply(run(scheme, stage)));

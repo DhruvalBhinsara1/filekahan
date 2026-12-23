@@ -1,54 +1,127 @@
-# ScholarStuck
+<div align="center">
 
-Helps students whose National Scholarship Portal (NSP) application is stuck: who has it, days left, what to do, and a follow-up letter. A small website plus an MCP server, on Cloudflare Workers.
+<img src="public/icon.svg" width="96" alt="FileKahan logo: a file with a red location pin">
 
-Live: https://ai-mcp-server.ai-mcp-server.workers.dev/
+# FileKahan
 
-Unofficial. It does not read the portal; you pick the status shown there. A cron job re-reads deadlines from scholarships.gov.in every 6 hours into Workers KV (`src/refresh.js`); if the site is down or its layout changes, the last good dates stay. Statuses and contacts are copied by hand into `src/data.js`.
+**Where is your scholarship stuck?**
 
-## MCP tools
+*File kahan?* is Hindi for "where is the file?"
 
-| Tool | What it does | AI |
+[![Live site](https://img.shields.io/badge/live-filekahan-d30005?style=for-the-badge)](https://filekahan.ai-mcp-server.workers.dev/)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-111111?style=for-the-badge&logo=cloudflare&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-server-111111?style=for-the-badge)
+
+A free helper for students whose National Scholarship Portal (NSP) application is not moving.
+
+<img src="docs/demo-desktop.gif" width="820" alt="21 second demo: pick a portal status, see the days left, copy a follow-up letter, decode an officer remark, check names across documents">
+
+**If this would have saved you a trip to the scholarship office, star the repo ⭐**
+
+</div>
+
+## The problem
+
+The portal says *"Pending at institute"*. Who has the file? How long is left? What do you say to them? FileKahan answers those three questions in one tap.
+
+## What it does
+
+| | |
+|---|---|
+| 📍 **Find your file** | Pick the status your portal shows. See who holds the file, days left, and the next step. |
+| ✉️ **Follow-up letter** | Ready to copy, with blanks for your details. |
+| 📅 **Never miss the date** | Add the last date to your calendar. |
+| 🤖 **Decode remarks** | Paste an officer's remark, get meaning, checklist and steps. |
+| 🗜️ **Shrink scans** | Fit a certificate under the upload limit, as PDF or JPG, in your browser. |
+| 🪪 **Match names** | Spot differences between Aadhaar, bank, marksheet and application. |
+| 📝 **Visit diary** | Note who you met. Stays on your device. |
+| 🌐 **Indian languages** | Google Translate built in. |
+
+<div align="center">
+<img src="docs/demo-phone.gif" width="300" alt="The same demo on a phone">
+</div>
+
+## It is also an MCP server
+
+Ask your AI app "my NMMS application is pending at institute, how long do I have?" and it answers from checked data instead of guessing.
+
+```mermaid
+flowchart LR
+  S[Student in a browser] --> W[FileKahan on Cloudflare Workers]
+  A[AI app over MCP] --> W
+  W --> R[Rules and dates in plain code]
+  W --> AI[Workers AI: remark explainer only]
+  C[Every 6 hours] --> P[scholarships.gov.in] --> K[(Workers KV)] --> R
+```
+
+| Tool | What it returns | Uses AI |
 |---|---|---|
-| `explain_status` | stage, who holds it, next step, contacts | no |
+| `explain_status` | who has the file, next step, contacts | no |
 | `next_deadline` | official last date and days left | no |
-| `draft_escalation` | follow-up letter with placeholders | no |
-| `explain_remark` | officer remark in plain words | Workers AI |
+| `draft_escalation` | follow-up letter | no |
+| `explain_remark` | officer remark in plain words | yes |
 
-The rules are plain code on purpose: a model should not guess dates or procedure.
+Dates and procedure are plain code on purpose: a model should not guess a deadline.
 
-## Pages
+```bash
+claude mcp add --transport http filekahan https://filekahan.ai-mcp-server.workers.dev/mcp \
+  --header "Authorization: Bearer <MCP_TOKEN>"
+```
 
-`/` status checker, AI remark explainer, visit diary. `/documents` shrinks a scan to the upload limit and compares names, all in the browser. `/help`, `/privacy`, `/terms`.
+The hosted `/mcp` needs a token. To use the tools yourself, deploy your own copy.
 
-## AI
+## Run your own
 
-The remark explainer uses Llama 3.3 on Cloudflare Workers AI (no API key, no training on the text). The page calls `POST /api/remark` without a token: 5 a minute per visitor, 150 a day in total, 500 characters, long numbers removed first. `/mcp` stays token-locked.
+You need Node.js and a free Cloudflare account.
 
-## Run
+```bash
+git clone https://github.com/DhruvalBhinsara1/filekahan.git
+cd filekahan
+npm install
+npx wrangler login
+npx wrangler kv namespace create DATES   # put the printed id in wrangler.jsonc
+printf 'MCP_TOKEN=%s\n' "$(openssl rand -hex 32)" > .dev.vars
+npm run dev
+```
 
-    npm install
-    printf 'MCP_TOKEN=any-long-random-text\n' > .dev.vars
-    npm test            # unit tests
-    npm run dev         # AI calls run on your Cloudflare account, so log in first
-    npm run test:e2e    # second terminal
-    npm run test:screens  # every page at 8 widths, against the live site
+The AI explainer runs on your Cloudflare account, even locally.
 
-## Figures
+To go live, change `name` in `wrangler.jsonc`, replace the site address in the code with yours, then:
 
-Original 3D models written as text in `figures/*.sculta`, built with [sculta](https://github.com/wrong-nebula/sculta) and lit by `figures/render.rs`, a small path tracer with no crates.
+```bash
+npm run deploy
+npx wrangler secret bulk .dev.vars
+```
 
-    SCULTA=/path/to/sculta figures/build.sh
+## Tests
 
-## Tutorial video
+```bash
+npm test               # rules, dates, name matching, PDF, calendar
+npm run test:e2e       # pages and MCP, needs npm run dev (MCP_URL to point elsewhere)
+npm run test:screens   # 5 pages at 8 widths in headless Chrome
+```
 
-`node video/make.mjs` takes real screens from the live site, animates them (`video/tutorial.html`) and writes `public/tutorial.mp4` (phones) and `public/tutorial-wide.mp4` (desktop). Needs Chrome and ffmpeg.
+## Privacy
 
-## Deploy
+No account, no ads, no analytics added by the site. Documents never leave the browser. The remark explainer strips long numbers before the AI reads the text. Details: [privacy page](https://filekahan.ai-mcp-server.workers.dev/privacy).
 
-Connect this repo in Cloudflare (Workers & Pages > the worker > Settings > Builds). Each push to `main` deploys. Set `MCP_TOKEN` as a worker secret.
+## Made from scratch
 
-## Connect an MCP client
+- 3D figures: models written as text in [`figures/`](figures/), built with [sculta](https://github.com/wrong-nebula/sculta), lit by a small path tracer in Rust with no crates.
+- Demo videos: real screens of the live site animated by [`video/`](video/). Rebuild with `node video/make.mjs` (Chrome and ffmpeg). Full quality: [desktop](public/tutorial-wide.mp4), [phone](public/tutorial.mp4).
 
-    claude mcp add --transport http scholarstuck https://ai-mcp-server.ai-mcp-server.workers.dev/mcp \
-      --header "Authorization: Bearer <MCP_TOKEN>"
+## Help out
+
+Found a wrong date or step? [Open an issue](https://github.com/DhruvalBhinsara1/filekahan/issues) with the official page that shows it. State scholarship portals are not covered yet, which is a good first thing to add.
+
+## Disclaimer
+
+Independent project, not connected to the National Scholarship Portal or any government. The [official portal](https://scholarships.gov.in) always wins.
+
+<div align="center">
+
+Made with love, for the masses, by **Dhruval Bhinsara**
+
+[Portfolio](https://dhruvalbhinsara.vercel.app/) · [SARIV](https://sariv-web.vercel.app/) · [GitHub](https://github.com/DhruvalBhinsara1)
+
+</div>

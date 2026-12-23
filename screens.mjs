@@ -2,7 +2,7 @@
 // Run: npm run test:screens   (SITE=http://localhost:8787/ for a local server, SHOTS=dir to keep pictures)
 import { openChrome, sleep } from './chrome.mjs';
 
-const SITE = process.env.SITE ?? 'https://ai-mcp-server.ai-mcp-server.workers.dev/';
+const SITE = process.env.SITE ?? 'https://filekahan.ai-mcp-server.workers.dev/';
 const WIDTHS = [320, 375, 414, 768, 861, 1024, 1280, 1920];
 const fill = {
   '': `note.value = 'Met the nodal officer and they said the bonafide certificate needs a seal and signature'; logForm.requestSubmit();

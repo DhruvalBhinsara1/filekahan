@@ -20,15 +20,22 @@ const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${t
 const head = (title, text) => `<header class="page-head"><div class="wrap"><h1>${title}</h1><p>${text}</p></div></header>`;
 
 export const home = layout({
-  title: 'Scholarship stuck? | ScholarStuck',
-  description: 'See who has your National Scholarship Portal application, how many days are left and what to send.',
+  title: 'NSP Scholarship Stuck? See Who Has Your File | FileKahan',
+  description: 'National Scholarship Portal (NSP) application pending at institute, defective or not paid? See who has your file, the days left and get a follow-up letter. Free.',
+  path: '/',
+  data: {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'FileKahan', url: 'https://filekahan.ai-mcp-server.workers.dev/',
+    description: 'Helps students with a stuck National Scholarship Portal (NSP) application: who has it, days left, follow-up letter and document checks.',
+    applicationCategory: 'EducationalApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    author: { '@type': 'Person', name: 'Dhruval Bhinsara' },
+  },
   script: 'home.js',
   body: `
 <header class="hero"><div class="wrap">
   <div class="intro">
     <h1>Where is your scholarship stuck?</h1>
     <div>
-      <p>See who has your file, how many days are left, and get the letter to send.</p>
+      <p>See who has your National Scholarship Portal (NSP) application, how many days are left, and get the letter to send.</p>
       <a class="pill on-dark" href="#checker">Pick my portal status</a>
       <p class="free">Free. No login.</p>
     </div>
@@ -109,8 +116,9 @@ export const home = layout({
 });
 
 export const documents = layout({
-  title: 'Get your documents ready | ScholarStuck',
-  description: 'Shrink a scan to the upload limit and check that your name matches on every document. Nothing is uploaded.',
+  title: 'Compress Scholarship Documents to 200 KB, Check Name Mismatch | FileKahan',
+  description: 'Make a certificate or passbook scan fit the NSP upload limit as PDF or JPG, and check your name matches on Aadhaar, bank and marksheet. Nothing is uploaded.',
+  path: '/documents',
   script: 'docs.js',
   body: `${head('Fix it before they reject it', 'Check your files and names before you upload. Everything stays on your device.')}
 <main class="wrap">
@@ -144,8 +152,9 @@ export const documents = layout({
 });
 
 export const help = layout({
-  title: 'Help: who to contact | ScholarStuck',
-  description: 'Who to contact when an NSP scholarship is stuck, and what each status means.',
+  title: 'NSP Helpline, Nodal Officer and Grievance: Who to Contact | FileKahan',
+  description: 'Scholarship stuck? Who to contact, in order: institute nodal officer, district officer, NSP helpline, PFMS and grievance. What each NSP status means.',
+  path: '/help',
   body: `${head('Who to go to', 'Start at the top. Move down only if nothing happens.')}
 <main class="wrap prose">
   <ol class="steps">
@@ -161,15 +170,16 @@ export const help = layout({
 
   <h2>Questions</h2>
   <details><summary>Does this check my application?</summary><p>No. It cannot see your account. You pick the status your portal shows.</p></details>
-  <details><summary>Is this a government website?</summary><p>No. It is an unofficial student project. The ${link('https://scholarships.gov.in', 'official portal')} always wins.</p></details>
+  <details><summary>Is this a government website?</summary><p>No. FileKahan is a free, independent helper for students, built by a student. The ${link('https://scholarships.gov.in', 'official portal')} always wins.</p></details>
   <details><summary>Where do the dates come from?</summary><p>From ${link(SOURCES.dates, 'the official scholarship list')}, read every 6 hours.</p></details>
   <details><summary>My state scholarship is not here.</summary><p>State portals are not covered.</p></details>
 </main>`,
 });
 
 export const privacy = layout({
-  title: 'Privacy | ScholarStuck',
-  description: 'What ScholarStuck sends, where it goes and what stays on your device.',
+  title: 'Privacy | FileKahan',
+  path: '/privacy',
+  description: 'What FileKahan sends, where it goes and what stays on your device.',
   body: `${head('Privacy', 'No account. No ads. No analytics added by us. Last updated 23 December 2026.')}
 <main class="wrap prose">
   <h2>What goes where</h2>
@@ -190,20 +200,21 @@ export const privacy = layout({
 });
 
 export const terms = layout({
-  title: 'Terms | ScholarStuck',
-  description: 'ScholarStuck is an unofficial student project. Read what it does not promise.',
+  title: 'Terms | FileKahan',
+  description: 'FileKahan is a free, independent scholarship helper. Read what it does not promise.',
+  path: '/terms',
   body: `${head('Terms', 'Short and plain.')}
 <main class="wrap prose">
-  <h2>Unofficial</h2><p>Not connected to the National Scholarship Portal or any government body.</p>
+  <h2>Independent</h2><p>FileKahan is not connected to the National Scholarship Portal or any government body.</p>
   <h2>Check before you act</h2><p>Dates and steps can be old or wrong. The ${link('https://scholarships.gov.in', 'official portal')} and your nodal officer decide.</p>
   <h2>AI answers</h2><p>AI can be wrong or incomplete. Treat it as a hint, not advice.</p>
   <h2>Your files</h2><p>Open every file the Documents page makes and check it is readable before you upload it.</p>
-  <h2>No guarantee</h2><p>This free project is offered as it is. It cannot get your application approved or money released, and it may change or stop.</p>
+  <h2>No guarantee</h2><p>This free service is offered as it is. It cannot get your application approved or money released, and it may change or stop.</p>
 </main>`,
 });
 
 export const notFound = layout({
-  title: 'Page not found | ScholarStuck',
+  title: 'Page not found | FileKahan',
   description: 'This page does not exist.',
   body: `${head('Page not found', 'That link goes nowhere.')}<main class="wrap prose"><p><a class="pill" href="/">Go to the start</a></p></main>`,
 });

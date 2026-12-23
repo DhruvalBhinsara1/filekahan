@@ -48,8 +48,8 @@ export function jpegToPdf(jpeg, width, height) {
 export function makeIcs(date, title, now = new Date()) {
   const day = date.replaceAll('-', '');
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ScholarStuck//EN', 'BEGIN:VEVENT',
-    `UID:${day}-${title.replace(/\W+/g, '')}@scholarstuck`,
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FileKahan//EN', 'BEGIN:VEVENT',
+    `UID:${day}-${title.replace(/\W+/g, '')}@filekahan`,
     `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`,
     `DTSTART;VALUE=DATE:${day}`,
     `SUMMARY:${title.replace(/([,;\\])/g, '\\$1')}`,

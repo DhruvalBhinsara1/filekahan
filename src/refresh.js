@@ -40,7 +40,7 @@ export async function refresh(env, previous) {
   const now = new Date().toISOString();
   const next = { ...previous, tried: now };
   try {
-    const res = await fetch(SOURCES.dates, { headers: { 'user-agent': 'ScholarStuck-dates/1.0' }, signal: AbortSignal.timeout(20000) });
+    const res = await fetch(SOURCES.dates, { headers: { 'user-agent': 'FileKahan-dates/1.0' }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     next.dates = { ...previous?.dates, ...parseDates(await res.text()) };
     next.updated = now.slice(0, 10);

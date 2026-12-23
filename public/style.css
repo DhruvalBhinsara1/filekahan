@@ -24,7 +24,8 @@ button.soft, .pill.soft { background: var(--cloud); color: var(--ink); }
 /* header */
 .top { position: sticky; top: 0; z-index: 5; background: var(--white); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
-.top .brand { font: 22px Anton, Impact, sans-serif; text-transform: uppercase; text-decoration: none; margin-right: auto; }
+.top .brand { font: 22px Anton, Impact, sans-serif; text-transform: uppercase; text-decoration: none; margin-right: auto; display: flex; align-items: center; gap: 8px; }
+.mark { margin-bottom: 20px; outline: 1px solid #fff3; border-radius: 13px; }
 #google_translate_element select { padding: 6px 10px; font-size: 13px; border-radius: 30px; max-width: 150px; margin: 0; }
 .goog-te-gadget { font-size: 0 !important; } .goog-te-gadget span { display: none !important; }
 .goog-te-banner-frame, iframe.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
@@ -180,7 +181,8 @@ footer .fine { margin: 0; color: #9e9ea0; font-size: 13px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
   h1 { font-size: 15.5vw; }
   .top .wrap { gap: 8px; }
-  .top .brand { font-size: 17px; }
+  .top .brand { font-size: 17px; gap: 6px; }
+  .top .brand img { width: 22px; height: 22px; }
   .top a { font-size: 14px; }
   .actions > * { flex: 1 1 100%; }
   /* No room for "Select Language" on a phone: show a language mark, with the real select invisible on top. */
