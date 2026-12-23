@@ -93,7 +93,7 @@ npm run deploy
 npx wrangler secret bulk .dev.vars
 ```
 
-The hosted copy deploys automatically: a push to `main` runs the tests, then deploys.
+The hosted copy deploys automatically on every push to `main`.
 
 ## Tests
 
