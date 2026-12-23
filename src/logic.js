@@ -4,9 +4,12 @@ import { CHECKED, SCHEMES, STAGES, SOURCES, HELP } from './data.js';
 export const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
 // `live` is what refresh.js stored; the hand-checked SCHEMES are the fallback.
+// Own keys only: "constructor" or "__proto__" from a URL must not count as a scheme.
+const known = (scheme, stage) => Object.hasOwn(SCHEMES, scheme) && Object.hasOwn(STAGES, stage);
+
 export function nextDeadline(scheme, stage, today = todayIST(), live) {
-  const key = STAGES[stage]?.deadline;
-  if (!key || !SCHEMES[scheme]) return null;
+  const key = known(scheme, stage) && STAGES[stage].deadline;
+  if (!key) return null;
   const fresh = live?.dates?.[scheme];
   const date = (fresh ?? SCHEMES[scheme])[key];
   const daysLeft = Math.round((Date.parse(date) - Date.parse(today)) / 864e5);
@@ -14,7 +17,7 @@ export function nextDeadline(scheme, stage, today = todayIST(), live) {
 }
 
 export function draftLetter(scheme, stage, live) {
-  if (!STAGES[stage] || !SCHEMES[scheme]) return null;
+  if (!known(scheme, stage)) return null;
   const to = stage === 'at_institute' || stage === 'defective' ? 'The Institute Nodal Officer, [INSTITUTE NAME]'
     : stage === 'at_district_state_ministry' ? 'The District / State / Ministry Nodal Officer'
     : 'The Grievance Redressal Officer';
@@ -36,7 +39,7 @@ Thank you,
 }
 
 export function explainStatus(scheme, stage, live) {
-  if (!STAGES[stage] || !SCHEMES[scheme]) return null;
+  if (!known(scheme, stage)) return null;
   const { deadline: _, ...info } = STAGES[stage];
   return { ...info, deadline: nextDeadline(scheme, stage, todayIST(), live), help: HELP, sources: SOURCES };
 }
@@ -58,3 +61,14 @@ export const formatExplanation = ({ meaning, checks, steps }) => [
   checks.length ? `Check:\n${checks.map((c) => `- ${c}`).join('\n')}` : '',
   steps.length ? `Do next:\n${steps.map((c, i) => `${i + 1}. ${c}`).join('\n')}` : '',
 ].filter(Boolean).join('\n\n');
+
+// Who to count a request against. One home connection owns a whole IPv6 /64, so count the /64.
+export function networkKey(ip) {
+  if (!ip) return 'local';
+  if (!ip.includes(':')) return ip;
+  const [head, tail = ''] = ip.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const full = [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return full.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}

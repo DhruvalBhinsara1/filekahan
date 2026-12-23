@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { nextDeadline, draftLetter, explainStatus, redact, parseExplanation, formatExplanation } from './src/logic.js';
+import { nextDeadline, draftLetter, explainStatus, redact, parseExplanation, formatExplanation, networkKey } from './src/logic.js';
 import { SCHEMES, STAGES } from './src/data.js';
 import { compareNames, jpegToPdf, makeIcs } from './public/checks.js';
 import { parseDates } from './src/refresh.js';
@@ -81,4 +81,20 @@ test('calendar entry has the date and a reminder', () => {
   assert.match(ics, /DTSTAMP:20261223T000000Z/);
   assert.match(ics, /SUMMARY:Last date\\, institute/);
   assert.match(ics, /TRIGGER:-P3D/);
+});
+
+test('built-in object names are not schemes or stages', () => {
+  for (const word of ['constructor', '__proto__', 'toString', null]) {
+    assert.equal(explainStatus(word, 'at_institute'), null);
+    assert.equal(draftLetter('general', word), null);
+    assert.equal(nextDeadline(word, 'at_institute'), null);
+  }
+});
+
+test('one IPv6 home counts as one visitor', () => {
+  assert.equal(networkKey('203.0.113.7'), '203.0.113.7');
+  assert.equal(networkKey('2001:db8:1:2:aaaa::1'), networkKey('2001:0db8:0001:0002:ffff:ffff:ffff:ffff'));
+  assert.notEqual(networkKey('2001:db8:1:2::1'), networkKey('2001:db8:1:3::1'));
+  assert.equal(networkKey('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(networkKey(null), 'local');
 });

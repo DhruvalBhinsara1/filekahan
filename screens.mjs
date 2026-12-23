@@ -15,10 +15,21 @@ const fill = {
   privacy: '', terms: '',
 };
 
+// After many automated loads Google answers its translate script with a CAPTCHA page, which the
+// security policy rightly refuses. Spot that redirect so it is not mistaken for our bug.
+let throttled = false;
+const watch = async (browser) => {
+  browser.on((m) => { if (m.method === 'Network.responseReceivedExtraInfo' && /google\.com\/sorry/.test(m.params.headers.location ?? m.params.headers.Location ?? '')) throttled = true; });
+  await browser.send('Network.enable');
+};
+const blockedByUs = (list) => list.filter((b) => !(throttled && b.includes('translate_a/element.js')));
+
 const chrome = await openChrome();
 let failures = 0;
 try {
   await chrome.send('Page.enable');
+  await watch(chrome);
+  await chrome.send('Page.addScriptToEvaluateOnNewDocument', { source: "window.blocked = []; addEventListener('securitypolicyviolation', (e) => window.blocked.push(e.effectiveDirective + ' ' + e.blockedURI));" });
   for (const [path, script] of Object.entries(fill)) {
     for (const width of WIDTHS) {
       await chrome.size(width, 850, 1, width < 800);
@@ -41,12 +52,32 @@ try {
         }
         return [...new Set(out)].slice(0, 6);
       })()`);
+      problems.push(...blockedByUs(await chrome.run(`[...new Set(window.blocked)]`)).map((b) => 'blocked by security policy: ' + b));
       if (problems.length) { failures++; console.log(`/${path} @${width}:`, problems.join(' | ')); }
       if (process.env.SHOTS && [375, 1280].includes(width)) await chrome.snap(`${process.env.SHOTS}/${path || 'home'}-${width}.png`, true);
     }
   }
 } finally {
   await chrome.close();
+}
+// Translation is the one feature that pulls in outside code: prove the policy lets it work.
+const hindi = await openChrome();
+try {
+  await hindi.send('Page.enable');
+  await watch(hindi);
+  await hindi.send('Page.addScriptToEvaluateOnNewDocument', { source: "window.blocked = []; addEventListener('securitypolicyviolation', (e) => window.blocked.push(e.effectiveDirective + ' ' + e.blockedURI));" });
+  await hindi.size(1280, 850);
+  await hindi.send('Page.navigate', { url: SITE });
+  await sleep(2000);
+  await hindi.run(`document.cookie = 'googtrans=/en/hi; path=/'; 1`);
+  await hindi.send('Page.reload');
+  await sleep(8000);
+  const result = await hindi.run(`({ translated: /[\\u0900-\\u097F]/.test(document.querySelector('h1').textContent), blocked: [...new Set(window.blocked)] })`);
+  result.blocked = blockedByUs(result.blocked);
+  if (throttled && !result.translated) console.log('translation not checked: Google is rate-limiting this machine');
+  else if (!result.translated || result.blocked.length) { failures++; console.log('translation:', JSON.stringify(result)); }
+} finally {
+  await hindi.close();
 }
 console.log(failures ? `${failures} screen(s) with problems` : `OK: ${Object.keys(fill).length} pages x ${WIDTHS.length} widths`);
 process.exitCode = failures ? 1 : 0;

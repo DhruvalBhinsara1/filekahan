@@ -46,10 +46,6 @@ ${body}
   </div>
 </footer>
 ${script ? `<script type="module" src="/${script}"></script>` : ''}
-<script>
-function googleTranslateElementInit() {
-  new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,hi,gu,mr,bn,ta,te,kn,ml,pa,or,as,ur' }, 'google_translate_element');
-}
-</script>
+<script src="/translate.js"></script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </html>`;

@@ -19,7 +19,8 @@ export async function openChrome() {
   await new Promise((r) => { ws.onopen = r; });
   let id = 0;
   const waiting = new Map();
-  ws.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m); waiting.delete(m.id); };
+  let listener;
+  ws.onmessage = ({ data }) => { const m = JSON.parse(data); if (m.method) listener?.(m); waiting.get(m.id)?.(m); waiting.delete(m.id); };
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     waiting.set(++id, (m) => (m.error ? reject(new Error(m.error.message)) : resolve(m.result)));
     ws.send(JSON.stringify({ id, method, params }));
@@ -32,6 +33,7 @@ export async function openChrome() {
   return {
     send,
     run,
+    on: (fn) => { listener = fn; }, // browser events, e.g. network traffic
     size: (width, height, deviceScaleFactor = 1, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile }),
     snap: async (file, full = false) => writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full })).data, 'base64')),
     close: async () => { chrome.kill(); await sleep(500); rmSync(tmp, { recursive: true, force: true, maxRetries: 3 }); },

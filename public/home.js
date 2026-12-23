@@ -87,7 +87,7 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el('demo').autopla
 
 /* ----- visit diary ----- */
 let log = [];
-try { log = JSON.parse(localStorage.getItem('log')) || []; } catch {}
+try { const kept = JSON.parse(localStorage.getItem('log')); if (Array.isArray(kept)) log = kept; } catch {}
 function saveLog() {
   try { localStorage.setItem('log', JSON.stringify(log)); } catch {}
   el('log').replaceChildren(...log.map((text, i) => make('li', {},

@@ -186,7 +186,7 @@ export const privacy = layout({
   <dl>
     <dt>Status check</dt><dd>The scheme and status you tap are sent to our server on Cloudflare to build the answer. We do not save them.</dd>
     <dt>AI remark explainer</dt><dd>The text you type goes to our server. Long numbers (8 digits or more) are removed, then an AI model on Cloudflare Workers AI reads it. We do not save the text. Cloudflare ${link('https://developers.cloudflare.com/workers-ai/platform/data-usage/', 'states')} it does not train on this text or keep it longer than needed to answer, with limited exceptions. Names are not removed, so do not type them.</dd>
-    <dt>Limit on AI use</dt><dd>Your IP address is used to allow 5 tries a minute. We also count the day's total as a plain number.</dd>
+    <dt>Limit on AI use</dt><dd>Your network address is used to allow 5 tries a minute and 20 a day. We keep only a scrambled (hashed) form of it, with a count, for up to 2 days. We also count the day's total as a plain number.</dd>
     <dt>Visit diary</dt><dd>Saved only in this browser. Delete an entry with its button, or clear your browser data.</dd>
     <dt>Documents page</dt><dd>Your files and names are processed in your browser and are not uploaded.</dd>
     <dt>Translate</dt><dd>Google Translate loads on every page, so Google receives your IP address. If you pick a language, page text is sent to Google and a cookie named googtrans remembers the choice. Diary entries and document names are marked so it skips them.</dd>

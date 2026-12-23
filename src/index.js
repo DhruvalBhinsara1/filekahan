@@ -2,14 +2,18 @@ import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 import { home, documents, help, privacy, terms, notFound } from './pages.js';
 import { SCHEMES, STAGES } from './data.js';
-import { explainStatus, nextDeadline, draftLetter, todayIST, redact, parseExplanation, formatExplanation } from './logic.js';
+import { explainStatus, nextDeadline, draftLetter, todayIST, redact, parseExplanation, formatExplanation, networkKey } from './logic.js';
+import { SECURITY_HEADERS, hashHex, sameSecret } from './security.js';
 import { readLive, refresh } from './refresh.js';
 
 // Runs on Cloudflare: it does not train on the text, and needs no API key.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const DAILY_LIMIT = 150; // about what the free daily AI allowance covers
+// Mobile carriers put many students behind one address, so this is not tiny.
+const DAILY_PER_NETWORK = 20;
+const MAX_BODY = 4096; // 500 characters in any script fits easily
 const PAGES = { '/': home, '/documents': documents, '/help': help, '/privacy': privacy, '/terms': terms };
-const html = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
+const html = (body, status = 200) => new Response(body, { status, headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8' } });
 
 const reply = (value) => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] });
 
@@ -28,20 +32,29 @@ async function explainRemark(env, remark) {
 
 // The only AI route open without a token.
 async function publicRemark(request, env) {
-  const say = (status, error) => Response.json({ error }, { status });
+  const say = (status, error) => Response.json({ error }, { status, headers: SECURITY_HEADERS });
   // Requiring JSON stops other websites from posting here through their visitors' browsers.
   if (request.method !== 'POST' || !request.headers.get('content-type')?.startsWith('application/json')) return say(405, 'Send JSON with POST.');
-  const { success } = await env.AI_LIMIT.limit({ key: request.headers.get('cf-connecting-ip') ?? 'local' });
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) return say(403, 'Use this from the FileKahan website.');
+  const size = Number(request.headers.get('content-length'));
+  if (!size || size > MAX_BODY) return say(413, 'That is too long.');
+  const who = networkKey(request.headers.get('cf-connecting-ip'));
+  const { success } = await env.AI_LIMIT.limit({ key: who });
   if (!success) return say(429, 'Too many tries. Wait a minute.');
   const remark = (await request.json().catch(() => null))?.remark;
   if (typeof remark !== 'string' || !remark.trim() || remark.length > 500) return say(400, 'Enter a remark of up to 500 characters.');
-  // ponytail: KV counter is approximate under bursts; use a Durable Object if the cap must be exact.
-  const day = `ai:${todayIST()}`;
-  const used = Number(await env.DATES.get(day)) || 0;
-  if (used >= DAILY_LIMIT) return say(429, 'Today\'s free limit is used up. Try again tomorrow.');
-  await env.DATES.put(day, String(used + 1), { expirationTtl: 172800 });
   try {
-    return Response.json(await explainRemark(env, remark));
+    // ponytail: KV counters are approximate under bursts; use a Durable Object if the caps must be exact.
+    const day = todayIST();
+    const all = `ai:${day}`;
+    // The address is never stored, only a hash salted with a secret, for two days.
+    const one = `ai:${day}:${await hashHex(`${day}|${who}|${env.MCP_TOKEN}`)}`;
+    const [used, mine] = (await Promise.all([env.DATES.get(all), env.DATES.get(one)])).map((v) => Number(v) || 0);
+    if (mine >= DAILY_PER_NETWORK) return say(429, 'Your network has used its tries for today. Try again tomorrow.');
+    if (used >= DAILY_LIMIT) return say(429, 'Today\'s free limit is used up. Try again tomorrow.');
+    await Promise.all([[all, used], [one, mine]].map(([key, n]) => env.DATES.put(key, String(n + 1), { expirationTtl: 172800 })));
+    return Response.json(await explainRemark(env, remark), { headers: SECURITY_HEADERS });
   } catch (err) {
     // A JSON error message quotes the model's text, which can echo the remark: never log it.
     console.error('remark failed:', err instanceof SyntaxError ? 'model sent bad JSON' : err.message);
@@ -78,6 +91,12 @@ export default {
     const { pathname, searchParams } = new URL(request.url);
     if (Object.hasOwn(PAGES, pathname)) return html(PAGES[pathname]);
     if (pathname === '/api/remark') return publicRemark(request, env);
+    // Junk addresses stop here, before they cost a storage read.
+    if (pathname !== '/api' && pathname !== '/mcp') return html(notFound, 404);
+    // Without this, anyone with the URL spends your daily AI allowance.
+    if (pathname === '/mcp' && !(env.MCP_TOKEN && await sameSecret(request.headers.get('authorization') ?? '', `Bearer ${env.MCP_TOKEN}`))) {
+      return new Response('Unauthorized', { status: 401, headers: SECURITY_HEADERS });
+    }
     const live = await readLive(env);
     // The cron does this; this covers a fresh install or a missed run.
     if (!live || Date.now() - Date.parse(live.tried) > 864e5) ctx.waitUntil(refresh(env, live));
@@ -86,12 +105,8 @@ export default {
       const scheme = searchParams.get('scheme');
       const stage = searchParams.get('stage');
       const status = explainStatus(scheme, stage, live);
-      return status ? Response.json({ ...status, letter: draftLetter(scheme, stage, live) }) : new Response('Unknown scheme or stage', { status: 400 });
-    }
-    if (pathname !== '/mcp') return html(notFound, 404);
-    // Without this, anyone with the URL spends your daily AI allowance.
-    if (!env.MCP_TOKEN || request.headers.get('authorization') !== `Bearer ${env.MCP_TOKEN}`) {
-      return new Response('Unauthorized', { status: 401 });
+      return status ? Response.json({ ...status, letter: draftLetter(scheme, stage, live) }, { headers: SECURITY_HEADERS })
+        : new Response('Unknown scheme or stage', { status: 400, headers: SECURITY_HEADERS });
     }
     return createMcpHandler(() => buildServer(env, live)).fetch(request);
   },
