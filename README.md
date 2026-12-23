@@ -37,7 +37,7 @@ Original 3D models written as text in `figures/*.sculta`, built with [sculta](ht
 
 ## Tutorial video
 
-`node video/make.mjs` takes real screens from the live site, animates them (`video/tutorial.html`) and writes `public/tutorial.mp4`. Needs Chrome and ffmpeg.
+`node video/make.mjs` takes real screens from the live site, animates them (`video/tutorial.html`) and writes `public/tutorial.mp4` (phones) and `public/tutorial-wide.mp4` (desktop). Needs Chrome and ffmpeg.
 
 ## Deploy
 

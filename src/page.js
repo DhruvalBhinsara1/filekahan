@@ -50,7 +50,10 @@ export default `<!doctype html>
   body { top: 0 !important; }
 
   .hero { background: var(--ink); color: var(--white); }
-  .hero .wrap { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: center; padding-top: 24px; padding-bottom: 24px; }
+  .hero .wrap { padding-top: 24px; padding-bottom: 24px; text-align: center; }
+  .hero .wrap > div p { margin-left: auto; margin-right: auto; }
+  /* Desktop: landscape video, as large as fits on one screen with the headline. */
+  #demo { aspect-ratio: 16 / 9; margin: 24px auto 0; width: min(100%, max(640px, calc((100vh - 325px) * 16 / 9))); }
   .pill.on-dark { background: var(--white); color: var(--ink); margin-top: 16px; }
   .hero p { margin: 8px 0 0; max-width: 32rem; }
 
@@ -113,8 +116,9 @@ export default `<!doctype html>
     .answer { position: static; max-height: none; padding: 16px; }
     #empty { display: none; }
     .answer:has(> #empty:not([hidden])) { display: none; }
-    .hero .wrap { grid-template-columns: 1fr; }
-    video { max-width: 420px; margin: 0 auto; }
+    .hero .wrap { text-align: left; }
+    .hero .wrap > div p { margin-left: 0; }
+    #demo { aspect-ratio: 720 / 1350; width: 100%; max-width: 420px; }
   }
   @media (max-width: 420px) { .wrap { padding: 0 16px; } .top .wrap { gap: 8px; } .top b { font-size: 18px; } #google_translate_element select { max-width: 130px; } }
 </style>
@@ -132,7 +136,7 @@ export default `<!doctype html>
     <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
     <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
-  <video id="demo" tabindex="0" title="Tap to pause or play" autoplay muted loop playsinline preload="auto" poster="/tutorial.jpg" width="720" height="1350" aria-label="18 second silent tutorial. The same four steps are written under How to use it."><source src="/tutorial.mp4" type="video/mp4"></video>
+  <video id="demo" tabindex="0" title="Tap to pause or play" autoplay muted loop playsinline preload="auto" aria-label="18 second silent tutorial. The same four steps are written under How to use it."></video>
 </div></header>
 
 <main class="wrap">
@@ -271,6 +275,15 @@ el('copy').onclick = async () => {
     el('copy').textContent = 'Press copy on the selected text';
   }
 };
+
+// Desktop and phone each get their own cut. Same breakpoint as the layout.
+function pickCut() {
+  const v = el('demo'), name = narrow.matches ? 'tutorial' : 'tutorial-wide';
+  v.poster = '/' + name + '.jpg';
+  v.src = '/' + name + '.mp4';
+}
+pickCut();
+narrow.addEventListener('change', () => { pickCut(); if (el('demo').autoplay) el('demo').play().catch(() => {}); });
 
 // Moving pictures stay still for people who ask their device for less motion.
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el('demo').autoplay = false; el('demo').pause(); }

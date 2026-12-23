@@ -1,4 +1,4 @@
-// Rebuild public/tutorial.mp4: real screens from the live site, then one frame at a time.
+// Rebuild public/tutorial.mp4 (phone) and tutorial-wide.mp4 (desktop): real screens from the live site, then one frame at a time.
 // Needs Google Chrome and ffmpeg. Run: node video/make.mjs
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -40,53 +40,62 @@ const size = (width, height, deviceScaleFactor, mobile) => send('Emulation.setDe
 const snap = async (file) => writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 
 try {
-  // 1. Real screens of the site on a phone.
+  // A desktop cut and a phone cut, each with real screens taken at that size.
+  const CUTS = [
+    { name: 'tutorial', prefix: '', query: '', view: [390, 780, 2, true], canvas: [720, 1350] },
+    { name: 'tutorial-wide', prefix: 'wide-', query: '?wide', view: [900, 645, 2, false], canvas: [1920, 1080] },
+  ];
   await send('Page.enable');
-  await size(390, 780, 2, true);
-  await send('Page.navigate', { url: SITE });
-  await sleep(4000);
-  await run(`document.documentElement.style.scrollBehavior='auto'; navigator.clipboard.writeText = async () => {}; 1`);
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: "if (location.protocol === 'file:') window.EXPORT = true" });
   const show = (js) => run(`(async () => { ${js}; await new Promise(r => setTimeout(r, 900)); })()`);
-  const centre = (selector) => run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
-  const shot = (name) => snap(join(here, 'screens', `${name}.png`));
-  const taps = {};
+  const centre = (selector) => run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerHeight]; })()`);
 
-  await show(`document.querySelector('.tiles').closest('fieldset').scrollIntoView(); scrollBy(0, -90)`);
-  taps.pick = await centre('input[value=at_institute] ~ span');
-  await shot('pick');
-  await show(`document.querySelector('input[value=at_institute]').click(); await new Promise(r => setTimeout(r, 1500)); answerBox.scrollIntoView()`);
-  await shot('answer');
-  await show(`document.getElementById('copy').scrollIntoView({ block: 'center' })`);
-  taps.copy = await centre('#copy');
-  await shot('copy');
-  await show(`document.getElementById('copy').click()`);
-  await shot('copied');
-  // The AI can be busy; try a few times and never film an error message.
-  for (let tries = 1; ; tries++) {
-    await show(`remark.value = 'Income certificate not clear'; answer.textContent = ''; ai.requestSubmit(); await new Promise(r => setTimeout(r, 9000))`);
-    const text = await run('answer.textContent');
-    if (text.length > 80 && !/busy|Too many|limit|reach/.test(text.slice(0, 60))) break;
-    if (tries === 4) throw new Error(`AI unavailable: ${text}`);
-    await sleep(10000);
-  }
-  await show(`remarks.scrollIntoView(); scrollBy(0, -70)`);
-  await shot('remark');
+  for (const { name, prefix, query, view, canvas } of CUTS) {
+    // 1. Real screens of the site.
+    await size(...view);
+    await send('Page.navigate', { url: SITE });
+    await sleep(4000);
+    await run(`document.documentElement.style.scrollBehavior='auto'; navigator.clipboard.writeText = async () => {}; document.getElementById('demo').remove(); 1`);
+    const shot = (n) => snap(join(here, 'screens', `${prefix}${n}.png`));
+    const taps = {};
+    const narrow = view[3];
 
-  // 2. The animation, frame by frame.
-  await size(720, 1350, 1, false);
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.EXPORT = true' });
-  await send('Page.navigate', { url: `file://${join(here, 'tutorial.html')}` });
-  await sleep(3000);
-  await run(`window.TAPS = ${JSON.stringify(taps)}; Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())]).then(() => 1)`);
-  const total = Math.round((await run('DURATION')) * FPS);
-  for (let f = 0; f < total; f++) {
-    await run(`render(${f / FPS}); new Promise(r => requestAnimationFrame(() => r(1)))`);
-    await snap(join(frames, `${String(f).padStart(4, '0')}.png`));
+    await show(narrow ? `document.querySelector('.tiles').closest('fieldset').scrollIntoView(); scrollBy(0, -90)` : `checker.scrollIntoView()`);
+    taps.pick = await centre('input[value=at_institute] ~ span');
+    await shot('pick');
+    await show(`document.querySelector('input[value=at_institute]').click(); await new Promise(r => setTimeout(r, 1500)); ${narrow ? 'answerBox.scrollIntoView()' : 'checker.scrollIntoView()'}`);
+    await shot('answer');
+    await show(`document.getElementById('copy').scrollIntoView({ block: 'center' })`);
+    taps.copy = await centre('#copy');
+    await shot('copy');
+    await show(`document.getElementById('copy').click()`);
+    await shot('copied');
+    // The AI can be busy; try a few times and never film an error message.
+    for (let tries = 1; ; tries++) {
+      await show(`remark.value = 'Income certificate not clear'; answer.textContent = ''; ai.requestSubmit(); await new Promise(r => setTimeout(r, 9000))`);
+      const text = await run('answer.textContent');
+      if (text.length > 80 && !/busy|Too many|limit|reach/.test(text.slice(0, 60))) break;
+      if (tries === 4) throw new Error(`AI unavailable: ${text}`);
+      await sleep(10000);
+    }
+    await show(`remarks.scrollIntoView(); ${narrow ? 'scrollBy(0, -70)' : ''}`);
+    await shot('remark');
+
+    // 2. The animation, frame by frame.
+    await size(...canvas, 1, false);
+    await send('Page.navigate', { url: `file://${join(here, 'tutorial.html')}${query}` });
+    await sleep(3000);
+    await run(`window.TAPS = ${JSON.stringify(taps)}; Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())]).then(() => 1)`);
+    const total = Math.round((await run('DURATION')) * FPS);
+    for (let f = 0; f < total; f++) {
+      await run(`render(${f / FPS}); new Promise(r => requestAnimationFrame(() => r(1)))`);
+      await snap(join(frames, `${String(f).padStart(4, '0')}.png`));
+    }
+    const video = join(here, '..', 'public', `${name}.mp4`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(frames, '%04d.png'), '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', video]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '7.5', '-i', video, '-frames:v', '1', '-q:v', '4', join(here, '..', 'public', `${name}.jpg`)]);
+    console.log(`wrote public/${name}.mp4`);
   }
-  const video = join(here, '..', 'public', 'tutorial.mp4');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(frames, '%04d.png'), '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', video]);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '7.5', '-i', video, '-frames:v', '1', '-q:v', '4', join(here, '..', 'public', 'tutorial.jpg')]);
-  console.log(`wrote ${total} frames -> public/tutorial.mp4`);
 } finally {
   chrome.kill();
   await sleep(500);
