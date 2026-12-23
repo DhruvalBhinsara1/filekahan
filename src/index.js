@@ -43,7 +43,8 @@ async function publicRemark(request, env) {
   try {
     return Response.json(await explainRemark(env, remark));
   } catch (err) {
-    console.error('remark failed:', err.message);
+    // A JSON error message quotes the model's text, which can echo the remark: never log it.
+    console.error('remark failed:', err instanceof SyntaxError ? 'model sent bad JSON' : err.message);
     return say(502, 'The AI is busy. Try again shortly.');
   }
 }
