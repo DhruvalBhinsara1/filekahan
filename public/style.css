@@ -44,6 +44,7 @@ button.soft, .pill.soft { background: var(--cloud); color: var(--ink); }
 
 /* checker */
 #checker { padding-top: 32px; scroll-margin-top: 60px; }
+#guide { padding-top: 40px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 fieldset { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
 legend { font-weight: 600; margin-bottom: 12px; padding: 0; }
@@ -172,7 +173,8 @@ footer .fine { margin: 0; color: #9e9ea0; font-size: 13px; }
   .answer:has(> #empty:not([hidden])) { display: none; }
   .intro { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #demo { aspect-ratio: 720 / 1350; width: 100%; max-width: 420px; }
-  .steps.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps.cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .steps.cols li { padding: 2px 0 12px 44px; }
 }
 @media (max-width: 420px) {
   .wrap { padding-left: 16px; padding-right: 16px; }

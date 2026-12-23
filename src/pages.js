@@ -37,6 +37,17 @@ export const home = layout({
 </div></header>
 
 <main>
+<section class="band wrap" id="guide">
+  <h2>How it works</h2>
+  <ol class="steps cols">
+    <li><b>Pick your status</b><span>As your portal shows it.</span></li>
+    <li><b>See days left</b><span>And who has your file.</span></li>
+    <li><b>Send the letter</b><span>Fill the [brackets] and hand it in.</span></li>
+    <li><b>Decode remarks</b><span>Paste the officer's words.</span></li>
+    <li><b><a href="/documents">Fix documents</a></b><span>Check names and file size.</span></li>
+  </ol>
+</section>
+
 <div class="wrap layout" id="checker">
   <form id="check">
     <fieldset><legend><i>1</i> Which scholarship?</legend><div class="chips">${chips}</div></fieldset>
@@ -84,17 +95,6 @@ export const home = layout({
     <div class="ai-empty"><b>Your AI explanation appears here</b><p>What it means, what to check, what to do next.</p></div>
   </div>
 </div></section>
-
-<section class="band wrap" id="guide">
-  <h2>How it works</h2>
-  <ol class="steps cols">
-    <li><b>Pick your status</b><span>As your portal shows it.</span></li>
-    <li><b>See days left</b><span>And who has your file.</span></li>
-    <li><b>Send the letter</b><span>Fill the [brackets] and hand it in.</span></li>
-    <li><b>Decode remarks</b><span>Paste the officer's words.</span></li>
-    <li><b><a href="/documents">Fix documents</a></b><span>Check names and file size.</span></li>
-  </ol>
-</section>
 
 <section class="band wrap" id="follow">
   <h2>Visit diary</h2>
