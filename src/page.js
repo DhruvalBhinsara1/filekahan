@@ -50,7 +50,8 @@ export default `<!doctype html>
   body { top: 0 !important; }
 
   .hero { background: var(--ink); color: var(--white); }
-  .hero .wrap { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: center; padding-top: 24px; padding-bottom: 24px; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: center; padding-top: 24px; padding-bottom: 24px; }
+  .pill.on-dark { background: var(--white); color: var(--ink); margin-top: 16px; }
   .hero p { margin: 8px 0 0; max-width: 32rem; }
 
   #checker { padding-top: 32px; scroll-margin-top: 60px; }
@@ -94,6 +95,9 @@ export default `<!doctype html>
   #help li { padding: 6px 0; }
   .small { font-size: 13px; color: var(--mute); }
 
+  #guide { padding-top: 48px; scroll-margin-top: 60px; max-width: 40rem; }
+  video { display: block; width: 100%; height: auto; background: var(--ink); border-radius: 16px; }
+  #guide ol { padding-left: 20px; } #guide li { padding: 6px 0; }
   .more { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 48px; }
   .more section { scroll-margin-top: 76px; }
   .more form { display: grid; gap: 8px; justify-items: start; }
@@ -110,13 +114,14 @@ export default `<!doctype html>
     #empty { display: none; }
     .answer:has(> #empty:not([hidden])) { display: none; }
     .hero .wrap { grid-template-columns: 1fr; }
-    .hero img { display: none; }
+    video { max-width: 300px; margin: 0 auto; }
   }
   @media (max-width: 420px) { .wrap { padding: 0 16px; } .top .wrap { gap: 8px; } .top b { font-size: 18px; } #google_translate_element select { max-width: 130px; } }
 </style>
 
 <div class="top"><div class="wrap">
   <b class="notranslate" translate="no">ScholarStuck</b>
+  <a href="#guide">Guide</a>
   <a href="https://scholarships.gov.in" target="_blank" rel="noopener">Portal</a>
   <div id="google_translate_element"></div>
 </div></div>
@@ -125,8 +130,9 @@ export default `<!doctype html>
   <div>
     <h1>Stuck? Get it moving.</h1>
     <p>Pick what your scholarship portal shows. See who has your file, how many days are left, and what to send.</p>
+    <a class="pill on-dark" href="#checker">Check my status</a>
   </div>
-  <img src="/hero.png" width="1100" height="800" alt="Application files waiting at a closed gate">
+  <video id="demo" autoplay controls muted loop playsinline preload="auto" poster="/tutorial.jpg" width="1080" height="1350" aria-label="18 second silent tutorial. The same four steps are written under How to use it."><source src="/tutorial.mp4" type="video/mp4"></video>
 </div></header>
 
 <main class="wrap">
@@ -159,6 +165,20 @@ export default `<!doctype html>
     </div>
   </section>
 </div>
+
+<section id="guide">
+  <div>
+    <h2>How to use it</h2>
+    <p>This helps when your scholarship on the National Scholarship Portal is not moving.</p>
+    <ol>
+      <li><b>Pick your status.</b> Choose your scholarship, then what your portal shows.</li>
+      <li><b>See days left.</b> And who has your file right now.</li>
+      <li><b>Send the letter.</b> Copy it, fill the [brackets], give it to the officer.</li>
+      <li><b>Decode remarks.</b> Paste a confusing remark, without personal numbers.</li>
+    </ol>
+    <a class="pill" href="#checker">Check my status</a>
+  </div>
+</section>
 
 <div class="more">
   <section id="follow">
@@ -251,6 +271,9 @@ el('copy').onclick = async () => {
     el('copy').textContent = 'Press copy on the selected text';
   }
 };
+
+// Moving pictures stay still for people who ask their device for less motion.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el('demo').autoplay = false; el('demo').pause(); }
 
 let log = [];
 try { log = JSON.parse(localStorage.getItem('log')) || []; } catch {}

@@ -35,6 +35,10 @@ Original 3D models written as text in `figures/*.sculta`, built with [sculta](ht
 
     SCULTA=/path/to/sculta figures/build.sh
 
+## Tutorial video
+
+`node video/make.mjs` takes real screens from the live site, animates them (`video/tutorial.html`) and writes `public/tutorial.mp4`. Needs Chrome and ffmpeg.
+
 ## Deploy
 
 Connect this repo in Cloudflare (Workers & Pages > the worker > Settings > Builds). Each push to `main` deploys. Set `GEMINI_API_KEY` and `MCP_TOKEN` as worker secrets.

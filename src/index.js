@@ -5,17 +5,22 @@ import { SCHEMES, STAGES } from './data.js';
 import { explainStatus, nextDeadline, draftLetter, todayIST, redact } from './logic.js';
 import { readLive, refresh } from './refresh.js';
 
-const MODEL = 'gemini-flash-lite-latest';
+// Second model is tried when the first is overloaded or out of quota.
+const MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
 const DAILY_LIMIT = 200; // public remark requests per day, to protect the free Gemini quota
 
 const reply = (value) => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] });
 
 async function gemini(env, prompt) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 800 } }),
-  });
+  let res;
+  for (const model of MODELS) {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 800 } }),
+    });
+    if (res.status !== 503 && res.status !== 429) break;
+  }
   const data = await res.json();
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${data.error?.message}`);
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('');
