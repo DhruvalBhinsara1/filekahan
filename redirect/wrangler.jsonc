@@ -1,0 +1,8 @@
+{
+  "name": "ai-mcp-server",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // An empty list removes the old 6-hourly job; leaving it out would keep it.
+  "triggers": { "crons": [] }
+}
