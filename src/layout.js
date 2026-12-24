@@ -26,6 +26,7 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data)}</script>` :
 <div class="top"><div class="wrap">
   <a class="brand notranslate" translate="no" href="/"><img src="/icon.svg" width="28" height="28" alt="">FileKahan</a>
   <a href="/#checker">Status</a>
+  <a href="/payment">Money</a>
   <a href="/documents">Docs</a>
   <a href="/help">Help</a>
   <div id="google_translate_element"></div>
@@ -41,7 +42,7 @@ ${body}
       <a href="https://sariv-web.vercel.app/" target="_blank" rel="noopener">SARIV</a>
       <a href="https://github.com/DhruvalBhinsara1" target="_blank" rel="noopener">GitHub</a>
     </nav>
-    <p class="legal"><a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/help">Help</a> <a href="https://scholarships.gov.in" target="_blank" rel="noopener">Official portal</a></p>
+    <p class="legal"><a href="/payment">Money not received</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/help">Help</a> <a href="https://scholarships.gov.in" target="_blank" rel="noopener">Official portal</a></p>
     <p class="fine">Independent helper, not a government website. Dates read from scholarships.gov.in every 6 hours. State portals not covered.</p>
   </div>
 </footer>

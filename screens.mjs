@@ -11,6 +11,7 @@ const fill = {
        remark.value = 'Bonafide certificate missing seal'; ai.requestSubmit()`,
   documents: `for (const [name, value] of [['aadhaar', 'Asha Kiran Patel'], ['bank', 'A. K. Patel'], ['marksheet', 'Patel Asha Kiran'], ['portal', 'Asha Kiran Patel']]) nameForm.elements[name].value = value;
               nameForm.dispatchEvent(new Event('input'))`,
+  payment: `document.querySelectorAll('details').forEach((d) => d.open = true)`,
   help: `document.querySelectorAll('details').forEach((d) => d.open = true)`,
   privacy: '', terms: '',
 };
@@ -41,6 +42,8 @@ try {
         const out = [];
         const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.className ? '.' + String(e.className).split(' ')[0] : '');
         if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) out.push('page scrolls sideways');
+        const brand = document.querySelector('.brand');
+        if (brand.scrollWidth > brand.clientWidth + 1) out.push('header crowded: name overlaps the links');
         for (const e of document.querySelectorAll('body *')) {
           const r = e.getBoundingClientRect();
           if (!r.width || e.closest('.bone, [class*=goog], [class*=VIpgJd], #google_translate_element') /* Google's own hidden widgets */) continue;

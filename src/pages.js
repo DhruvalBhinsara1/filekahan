@@ -1,5 +1,6 @@
 import layout from './layout.js';
-import { SCHEMES, STAGES, SOURCES, HELP } from './data.js';
+import { SCHEMES, STAGES, SOURCES, HELP, PAYMENT, PAY_SOURCES } from './data.js';
+import { paymentLetter } from './logic.js';
 
 // Picture and plain-words hint for each portal status.
 const TILE = {
@@ -70,6 +71,7 @@ export const home = layout({
       <p id="asof"></p>
       <ol id="track" aria-label="Where your file is"><li>You</li><li>Institute</li><li>District / State</li><li>Money</li></ol>
       <div class="do"><b>Do this now</b><p id="next"></p></div>
+      <p id="paylink" hidden><a class="pill" href="/payment">Find why the money is stuck</a></p>
       <h3>Who has your file</h3>
       <p><b id="holder"></b><br><span id="meaning"></span></p>
       <div class="actions">
@@ -151,6 +153,30 @@ export const documents = layout({
 </main>`,
 });
 
+const problems = Object.entries(PAYMENT).map(([key, p]) => `<details id="${key}">
+    <summary>${p.label}</summary>
+    <p class="small">What you may see: ${p.messages.map((m) => `<q translate="no">${m.replace('&', '&amp;')}</q>`).join(' ')}</p>
+    <p>${p.why}</p>
+    <ol class="steps">${p.steps.map((step) => `<li>${step}</li>`).join('')}</ol>
+    <textarea class="letter" aria-label="Letter for: ${p.label}">${paymentLetter(key)}</textarea>
+    <button type="button" data-copy>Copy letter</button>
+  </details>`).join('');
+
+export const payment = layout({
+  title: 'NSP Scholarship Approved but Money Not Received? Fix It | FileKahan',
+  description: 'PFMS shows a rejected payment, Aadhaar not seeded or invalid account? See what it means, where to go and copy the letter. Free.',
+  path: '/payment',
+  script: 'payment.js',
+  body: `${head('Approved, but no money?', 'Find what PFMS shows. Open it to see why, what to do and the letter to hand in.')}
+<main class="wrap prose">
+  <p>First ${link(PAY_SOURCES.trackPayment, 'check your payment on PFMS')}, then ${link(PAY_SOURCES.seedingStatus, 'your bank seeding status on myAadhaar')}.</p>
+  ${problems}
+  <h2>Something else?</h2>
+  <p>${HELP[1]}. ${HELP[0]}. Or ${link(PAY_SOURCES.grievance, 'register a grievance')}.</p>
+  <p class="small">Messages and fixes come from the ${link(PAY_SOURCES.pfmsRemedies, 'PFMS remedies table')}, the ${link(PAY_SOURCES.seedingForm, 'Aadhaar seeding process')}, a ${link(PAY_SOURCES.successFaq, 'scholarship scheme FAQ')} and the ${link(PAY_SOURCES.sop, 'NSP procedure document')}.</p>
+</main>`,
+});
+
 export const help = layout({
   title: 'NSP Helpline, Nodal Officer and Grievance: Who to Contact | FileKahan',
   description: 'Scholarship stuck? Who to contact, in order: institute nodal officer, district officer, NSP helpline, PFMS and grievance. What each NSP status means.',
@@ -161,7 +187,7 @@ export const help = layout({
     <li><b>Your Institute Nodal Officer</b><span>First stop for pending or defective applications. Take your application ID and documents.</span></li>
     <li><b>District, State or Ministry Nodal Officer</b><span>After your institute has verified it. ${link(SOURCES.officers, 'Official officer list')}.</span></li>
     <li><b>NSP helpdesk</b><span>${HELP[0]}</span></li>
-    <li><b>PFMS, for money not received</b><span>${HELP[1]}</span></li>
+    <li><b>PFMS, for money not received</b><span><a href="/payment">Find your problem first</a>. ${HELP[1]}</span></li>
     <li><b>Grievance</b><span>${link(SOURCES.grievance, 'Register a grievance')} and keep the reference number.</span></li>
   </ol>
 

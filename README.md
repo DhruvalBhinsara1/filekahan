@@ -31,6 +31,7 @@ The portal says *"Pending at institute"*. Who has the file? How long is left? Wh
 | 📍 **Find your file** | Pick the status your portal shows. See who holds the file, days left, and the next step. |
 | ✉️ **Follow-up letter** | Ready to copy, with blanks for your details. |
 | 📅 **Never miss the date** | Add the last date to your calendar. |
+| 🏦 **Money not received** | Match the PFMS message, see why, where to go and copy the letter. |
 | 🤖 **Decode remarks** | Paste an officer's remark, get meaning, checklist and steps. |
 | 🗜️ **Shrink scans** | Fit a certificate under the upload limit, as PDF or JPG, in your browser. |
 | 🪪 **Match names** | Spot differences between Aadhaar, bank, marksheet and application. |
@@ -59,6 +60,7 @@ flowchart LR
 | `explain_status` | who has the file, next step, contacts | no |
 | `next_deadline` | official last date and days left | no |
 | `draft_escalation` | follow-up letter | no |
+| `diagnose_payment` | why approved money did not arrive, steps and letter | no |
 | `explain_remark` | officer remark in plain words | yes |
 
 Dates and procedure are plain code on purpose: a model should not guess a deadline.

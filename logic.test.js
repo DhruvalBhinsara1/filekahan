@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { nextDeadline, draftLetter, explainStatus, redact, parseExplanation, formatExplanation, networkKey } from './src/logic.js';
-import { SCHEMES, STAGES } from './src/data.js';
+import { nextDeadline, draftLetter, explainStatus, redact, parseExplanation, formatExplanation, networkKey, diagnosePayment, paymentLetter } from './src/logic.js';
+import { SCHEMES, STAGES, PAYMENT } from './src/data.js';
 import { compareNames, jpegToPdf, makeIcs } from './public/checks.js';
 import { parseDates } from './src/refresh.js';
 
@@ -97,4 +97,17 @@ test('one IPv6 home counts as one visitor', () => {
   assert.notEqual(networkKey('2001:db8:1:2::1'), networkKey('2001:db8:1:3::1'));
   assert.equal(networkKey('2001:db8::1'), '2001:db8:0:0::/64');
   assert.equal(networkKey(null), 'local');
+});
+
+test('every payment problem gives steps and a letter; unknown input is refused', () => {
+  for (const key of Object.keys(PAYMENT)) {
+    const found = diagnosePayment(key);
+    assert.ok(found.steps.length && found.messages.length && found.letter.includes('[APPLICATION ID]'), key);
+  }
+  for (const word of ['nope', '__proto__', 'constructor', null]) assert.equal(diagnosePayment(word) ?? paymentLetter(word), null);
+});
+
+test('no PFMS message points to two different fixes', () => {
+  const all = Object.values(PAYMENT).flatMap((p) => p.messages);
+  assert.equal(new Set(all).size, all.length);
 });

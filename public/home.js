@@ -40,6 +40,7 @@ async function show() {
   const at = STEP[picked.get('stage')];
   el('track').hidden = at === undefined;
   [...el('track').children].forEach((li, i) => { li.className = i < at ? 'done' : i === at ? 'here' : ''; });
+  el('paylink').hidden = picked.get('stage') !== 'payment';
   el('letter').value = s.letter;
   el('copy').textContent = 'Copy follow-up letter';
   el('help').replaceChildren(...s.help.map((text) => {

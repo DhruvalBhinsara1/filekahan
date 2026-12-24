@@ -1,4 +1,4 @@
-import { CHECKED, SCHEMES, STAGES, SOURCES, HELP } from './data.js';
+import { CHECKED, SCHEMES, STAGES, SOURCES, HELP, PAYMENT, PAY_SOURCES } from './data.js';
 
 // Deadlines are Indian dates.
 export const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
@@ -42,6 +42,31 @@ export function explainStatus(scheme, stage, live) {
   if (!known(scheme, stage)) return null;
   const { deadline: _, ...info } = STAGES[stage];
   return { ...info, deadline: nextDeadline(scheme, stage, todayIST(), live), help: HELP, sources: SOURCES };
+}
+
+export function paymentLetter(problem) {
+  if (!Object.hasOwn(PAYMENT, problem)) return null;
+  const { to, ask, label } = PAYMENT[problem];
+  return `To: ${to}
+Subject: Scholarship not received - NSP application [APPLICATION ID]
+
+Respected Sir/Madam,
+
+My scholarship has not reached my bank account ending [LAST 4 DIGITS].
+The problem shown is: [EXACT MESSAGE FROM PFMS OR PORTAL] (${label}).
+
+${ask}
+
+Thank you,
+[YOUR NAME]
+[COURSE AND ROLL NUMBER]
+[PHONE]`;
+}
+
+export function diagnosePayment(problem) {
+  if (!Object.hasOwn(PAYMENT, problem)) return null;
+  const { to: _, ask: __, ...info } = PAYMENT[problem];
+  return { ...info, letter: paymentLetter(problem), help: HELP, sources: PAY_SOURCES };
 }
 
 // Aadhaar, bank, phone and application numbers must not reach the AI.

@@ -1,8 +1,8 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import * as z from 'zod';
-import { home, documents, help, privacy, terms, notFound } from './pages.js';
-import { SCHEMES, STAGES } from './data.js';
-import { explainStatus, nextDeadline, draftLetter, todayIST, redact, parseExplanation, formatExplanation, networkKey } from './logic.js';
+import { home, documents, help, privacy, terms, notFound, payment } from './pages.js';
+import { SCHEMES, STAGES, PAYMENT } from './data.js';
+import { explainStatus, nextDeadline, draftLetter, todayIST, redact, parseExplanation, formatExplanation, networkKey, diagnosePayment } from './logic.js';
 import { SECURITY_HEADERS, hashHex, sameSecret } from './security.js';
 import { readLive, refresh } from './refresh.js';
 
@@ -12,7 +12,7 @@ const DAILY_LIMIT = 150; // about what the free daily AI allowance covers
 // Mobile carriers put many students behind one address, so this is not tiny.
 const DAILY_PER_NETWORK = 20;
 const MAX_BODY = 4096; // 500 characters in any script fits easily
-const PAGES = { '/': home, '/documents': documents, '/help': help, '/privacy': privacy, '/terms': terms };
+const PAGES = { '/': home, '/documents': documents, '/payment': payment, '/help': help, '/privacy': privacy, '/terms': terms };
 const html = (body, status = 200) => new Response(body, { status, headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8' } });
 
 const reply = (value) => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] });
@@ -71,6 +71,15 @@ function buildServer(env, live) {
   add('explain_status', 'Explain an NSP scholarship application stage: who holds it, what to do, who to contact', (scheme, stage) => explainStatus(scheme, stage, live));
   add('next_deadline', 'Official last date for this NSP scheme and stage, with days left', (scheme, stage) => nextDeadline(scheme, stage, todayIST(), live) ?? 'No deadline applies to this stage.');
   add('draft_escalation', 'Draft a follow-up letter about a stuck NSP application, with placeholders for personal details', (scheme, stage) => draftLetter(scheme, stage, live));
+
+  server.registerTool(
+    'diagnose_payment',
+    {
+      description: `Scholarship approved but money not received: cause, steps and a letter. Pick the problem that matches the PFMS or portal message: ${Object.entries(PAYMENT).map(([key, p]) => `${key} = ${p.messages.join(' | ')}`).join('; ')}`,
+      inputSchema: z.object({ problem: z.enum(Object.keys(PAYMENT)) }),
+    },
+    ({ problem }) => reply(diagnosePayment(problem)),
+  );
 
   server.registerTool(
     'explain_remark',

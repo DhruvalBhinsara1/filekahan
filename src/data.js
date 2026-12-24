@@ -56,3 +56,70 @@ export const SCHEMES = {
   disability_prematric: d('Pre Matric, Students with Disabilities', '2026-10-31', '2026-11-15', '2026-11-15', '2026-11-30'),
   labour_prematric: d('Pre Matric, Beedi/Cine/Mine workers', '2026-10-31', '2026-12-15', '2026-12-15', '2026-12-31'),
 };
+
+// Money not received. Messages are quoted from the PFMS remedies table; re-check them with the dates.
+export const PAY_SOURCES = {
+  pfmsRemedies: 'https://pfms.gov.in/SitePages/doc/PFMS_Validation_Payment_Rejection_Remedies.pdf',
+  trackPayment: 'https://pfms.gov.in/SitePages/KnowYourPayment_Dw_NewNew.aspx',
+  seedingStatus: 'https://myaadhaar.uidai.gov.in/',
+  seedingForm: 'https://dbtbharat.gov.in/data/aadhaar-uidai/Aadhaar-seeding-process.pdf',
+  successFaq: 'https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf',
+  sop: SOURCES.sop,
+  grievance: SOURCES.grievance,
+};
+
+const BANK = 'The Branch Manager, [BANK AND BRANCH]';
+const NODAL = 'The Institute Nodal Officer, [INSTITUTE NAME]';
+const ONCE = 'If the portal lets you correct bank details, check every digit first: NSP allows it only once, and only when PFMS could not validate the account.';
+const ASK_NODAL = 'Otherwise take the correct details to your Institute Nodal Officer and ask how to get them to the department that runs your scheme.';
+
+export const PAYMENT = {
+  not_seeded: {
+    label: 'Aadhaar is not linked to the bank for DBT',
+    messages: ['Aadhaar Number is not seeded in NPCI', 'UID is Disable for DBT', 'UID NEVER ENABLE FOR DBT', 'Aadhaar de-seeded.'],
+    why: 'Scholarship money goes to the account your Aadhaar is seeded with for DBT. Right now PFMS finds none. Linking Aadhaar for KYC is not the same as this.',
+    steps: ['Go to your bank branch with Aadhaar and passbook.', 'Submit the Aadhaar seeding consent form and ask them to update the NPCI mapper.', 'Keep the acknowledgement slip.', 'Later, check Bank Seeding Status on myAadhaar.'],
+    to: BANK,
+    ask: 'Please seed my Aadhaar with this account for DBT and update the NPCI mapper.',
+  },
+  bad_account: {
+    label: 'Bank account is invalid, closed or blocked',
+    messages: ['Rejected by Bank, as per Bank Account Number is Invalid.', 'Rejected by Bank, Account No does not exist in Bank', 'Rejected by Bank, Account status is closed.', 'Blocked Account', 'Bank currently inactive & merged with another bank.', 'Account number is marked as Invalid in PFMS.', 'UID is Disable for DBT and account is closed.'],
+    why: 'PFMS cannot pay into this account. The department needs a working one.',
+    steps: ['Ask your bank which account of yours is open and working, or open one.', 'Get it seeded with Aadhaar for DBT.', ONCE, ASK_NODAL],
+    to: NODAL,
+    ask: 'Please help me send my working bank account details to the scheme department. I will attach a passbook copy.',
+  },
+  bad_ifsc: {
+    label: 'IFSC or branch details are wrong',
+    messages: ['Invalid IFSC Code.', 'IFSC Code is invalid.', 'Bank Name and IFSC Code are not related to each other'],
+    why: 'The branch code does not match the bank. Codes can change when banks merge.',
+    steps: ['Ask your bank for the current IFSC and get a passbook or cheque copy showing it.', ONCE, ASK_NODAL],
+    to: NODAL,
+    ask: 'Please help me send the correct IFSC and branch details to the scheme department. I will attach proof from my bank.',
+  },
+  kyc: {
+    label: 'Bank KYC needs updating',
+    messages: ['Invalid Account', 'Invalid Account, Validation Pending Since Last 6 Month from Bank'],
+    why: 'The bank has not confirmed the account to PFMS. It asks you to update KYC.',
+    steps: ['Go to your bank branch with Aadhaar and passbook.', 'Ask them to update KYC on this account.', 'Keep proof, then tell your Institute Nodal Officer it is done.'],
+    to: BANK,
+    ask: 'PFMS could not validate my account. Please update the KYC on it.',
+  },
+  bad_aadhaar: {
+    label: 'Aadhaar details are wrong or cancelled',
+    messages: ['UID is CANCELLED BY UIDAI', 'AADHAAR Number should be of 12 digits and must pass the algorithm provided by UIDAI.', 'UID And Account Both Are Invalid', 'Both Account and Aadhaar are invalid.'],
+    why: 'The department has Aadhaar details it cannot use. If the message names the account too, both need correcting.',
+    steps: ['Check your Aadhaar status with UIDAI.', 'Take your correct Aadhaar, and passbook if the account is named, to your Institute Nodal Officer.', 'Ask how to get them to the department that runs your scheme.'],
+    to: NODAL,
+    ask: 'Please help me send my correct Aadhaar and bank details to the scheme department.',
+  },
+  success_not_seen: {
+    label: 'PFMS says Success, but I see no money',
+    messages: ['Payment success'],
+    why: 'The money usually went to the account that was seeded with your Aadhaar on the payment day. That may not be the one you are looking at.',
+    steps: ['Check every bank account you hold, including old ones.', 'Check Bank Seeding Status on myAadhaar to see which bank is seeded.', 'If it is still missing, give that bank the payment date and reference shown on PFMS.'],
+    to: BANK,
+    ask: 'PFMS shows my scholarship payment as Success with reference [PFMS REFERENCE] dated [DATE]. Please trace the credit.',
+  },
+};
