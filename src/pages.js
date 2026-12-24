@@ -15,7 +15,7 @@ const TILE = {
 const chips = Object.entries(SCHEMES).map(([key, v], i) =>
   `<label class="chip"><input type="radio" name="scheme" value="${key}"${i === 0 ? ' checked' : ''}><span>${v.label}</span></label>`).join('');
 const tiles = Object.entries(STAGES).map(([key, v]) =>
-  `<label class="tile"><input type="radio" name="stage" value="${key}"><img src="/${TILE[key][0]}.png" width="640" height="640" alt=""><span><b>${v.label}</b><small>${TILE[key][1]}</small></span></label>`).join('');
+  `<label class="tile"><input type="radio" name="stage" value="${key}"><img src="/${TILE[key][0]}.png" width="640" height="640" alt=""><span><b>${v.label.replaceAll('/', '/<wbr>')}</b><small>${TILE[key][1]}</small></span></label>`).join('');
 
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
 const head = (title, text) => `<header class="page-head"><div class="wrap"><h1>${title}</h1><p>${text}</p></div></header>`;
