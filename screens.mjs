@@ -36,6 +36,8 @@ try {
       await chrome.size(width, 850, 1, width < 800);
       await chrome.send('Page.navigate', { url: SITE + path });
       await sleep(1500);
+      // Scripts must be attached first, or submitting a form reloads the page under the test.
+      for (let i = 0; i < 100 && await chrome.run('document.readyState') !== 'complete'; i++) await sleep(200);
       await chrome.run(`localStorage.clear(); document.documentElement.style.scrollBehavior = 'auto'; 1`);
       if (script) await chrome.run(`(async () => { ${script}; await new Promise((r) => setTimeout(r, 1200)); })()`);
       const problems = await chrome.run(`(() => {
