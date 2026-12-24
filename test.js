@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
 const url = new URL(process.env.MCP_URL ?? 'http://localhost:8787/mcp');
-const token = readFileSync('.dev.vars', 'utf8').match(/^MCP_TOKEN=(.*)$/m)[1];
+const vars = readFileSync('.dev.vars', 'utf8');
+const token = vars.match(/^MCP_TOKEN=(.*)$/m)[1];
+const key = vars.match(/^CHATGPT_KEY=(.*)$/m)[1];
 
 assert.equal((await fetch(url, { method: 'POST' })).status, 401);
 for (const path of ['/', '/documents', '/payment', '/payment.js', '/fx.js', '/help', '/privacy', '/terms', '/style.css', '/home.js', '/docs.js', '/checks.js', '/robots.txt', '/sitemap.xml', '/og.png', '/icon.svg'])
@@ -32,3 +34,9 @@ console.log('OK:', JSON.parse(result.content[0].text).holder);
 const pay = await client.callTool({ name: 'diagnose_payment', arguments: { problem: 'not_seeded' } });
 assert.match(pay.content[0].text, /NPCI mapper/);
 await client.close();
+// The secret address works without a token; a wrong one does not exist.
+const linked = new Client({ name: 'test', version: '1.0.0' });
+await linked.connect(new StreamableHTTPClientTransport(new URL(`/mcp/${key}`, url)));
+assert.equal((await linked.listTools()).tools.length, 5);
+await linked.close();
+assert.equal((await fetch(new URL('/mcp/wrong', url), { method: 'POST' })).status, 404);

@@ -101,7 +101,10 @@ export default {
     if (Object.hasOwn(PAGES, pathname)) return html(PAGES[pathname]);
     if (pathname === '/api/remark') return publicRemark(request, env);
     // Junk addresses stop here, before they cost a storage read.
-    if (pathname !== '/api' && pathname !== '/mcp') return html(notFound, 404);
+    // ChatGPT cannot send our token, so a second secret travels in the address: /mcp/<CHATGPT_KEY>.
+    // It works like a password. To shut a leaked link, set a new key.
+    const linked = Boolean(env.CHATGPT_KEY) && pathname.startsWith('/mcp/') && await sameSecret(pathname.slice(5), env.CHATGPT_KEY);
+    if (pathname !== '/api' && pathname !== '/mcp' && !linked) return html(notFound, 404);
     // Without this, anyone with the URL spends your daily AI allowance.
     if (pathname === '/mcp' && !(env.MCP_TOKEN && await sameSecret(request.headers.get('authorization') ?? '', `Bearer ${env.MCP_TOKEN}`))) {
       return new Response('Unauthorized', { status: 401, headers: SECURITY_HEADERS });
