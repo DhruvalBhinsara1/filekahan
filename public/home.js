@@ -89,7 +89,9 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el('demo').autopla
 
 /* ----- visit diary ----- */
 let log = [];
-try { const kept = JSON.parse(localStorage.getItem('log')); if (Array.isArray(kept)) log = kept; } catch {}
+const readLog = () => { try { const kept = JSON.parse(localStorage.getItem('log')); if (Array.isArray(kept)) log = kept; } catch {} };
+readLog();
+addEventListener('diary', () => { readLog(); saveLog(); });
 function saveLog() {
   try { localStorage.setItem('log', JSON.stringify(log)); } catch {}
   el('log').replaceChildren(...log.map((text, i) => make('li', {},
@@ -99,48 +101,3 @@ function saveLog() {
 const addEntry = (text) => { log.unshift(new Date().toLocaleDateString('en-GB') + ': ' + text); saveLog(); };
 saveLog();
 el('logForm').onsubmit = (e) => { e.preventDefault(); addEntry(el('note').value); el('note').value = ''; };
-
-/* ----- AI explainer ----- */
-const card = (kind, badge, aside, ...body) => make('article', { className: 'card ' + kind },
-  make('header', {}, make('span', { className: 'badge', textContent: badge }), aside),
-  make('div', { className: 'body' }, ...body));
-
-function thinking() {
-  const dots = make('span', { className: 'dots' }, make('i'), make('i'), make('i'));
-  dots.setAttribute('aria-hidden', 'true');
-  return card('loading', 'AI is thinking', dots,
-    make('h3', { textContent: 'Reading your remark' }),
-    ...[92, 74, 40, 85, 60].map((w) => { const bone = make('div', { className: 'bone' }); bone.style.width = w + '%'; return bone; }));
-}
-
-function explanation({ meaning, checks, steps }, remark) {
-  const parts = [make('h3', { textContent: 'What it means' }), make('p', { className: 'lead', textContent: meaning })];
-  if (checks.length) parts.push(make('h3', { textContent: 'Check these' }), make('ul', { className: 'ticks' },
-    ...checks.map((text) => make('li', {}, make('label', {}, make('input', { type: 'checkbox' }), make('span', { textContent: text }))))));
-  if (steps.length) parts.push(make('h3', { textContent: 'Do this next' }), make('ol', { className: 'steps' }, ...steps.map((text) => make('li', { textContent: text }))));
-  const text = [meaning, checks.length ? 'Check: ' + checks.join('; ') : '', steps.length ? 'Next: ' + steps.join('; ') : ''].filter(Boolean).join('\n');
-  const copy = make('button', { type: 'button', textContent: 'Copy', onclick: async () => {
-    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = 'Could not copy'; }
-  } });
-  const keep = make('button', { type: 'button', className: 'soft', textContent: 'Save to diary', onclick: () => { addEntry(`Remark "${remark}": ${meaning}`); keep.textContent = 'Saved'; keep.disabled = true; } });
-  parts.push(make('div', { className: 'actions' }, copy, keep));
-  return card('', 'AI explanation', make('span', { textContent: 'Can be wrong. Confirm with your nodal officer.' }), ...parts);
-}
-
-const failure = (message) => card('error', 'Could not explain', '', make('p', { className: 'lead', textContent: message }));
-
-el('ai').onsubmit = async (e) => {
-  e.preventDefault();
-  const remark = el('remark').value.trim();
-  const put = (node) => { el('answer').replaceChildren(node); node.scrollIntoView({ block: 'nearest' }); };
-  el('explain').disabled = true;
-  put(thinking());
-  try {
-    const res = await fetch('/api/remark', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ remark }) });
-    const out = await res.json();
-    put(out.error ? failure(out.error) : explanation(out, remark));
-  } catch {
-    put(failure('Could not reach the server. Try again.'));
-  }
-  el('explain').disabled = false;
-};

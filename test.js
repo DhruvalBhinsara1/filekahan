@@ -9,7 +9,7 @@ const token = vars.match(/^MCP_TOKEN=(.*)$/m)[1];
 const key = vars.match(/^CHATGPT_KEY=(.*)$/m)[1];
 
 assert.equal((await fetch(url, { method: 'POST' })).status, 401);
-for (const path of ['/', '/documents', '/payment', '/payment.js', '/fx.js', '/help', '/privacy', '/terms', '/style.css', '/home.js', '/docs.js', '/checks.js', '/robots.txt', '/sitemap.xml', '/og.png', '/icon.svg'])
+for (const path of ['/', '/documents', '/payment', '/payment.js', '/chat.js', '/fx.js', '/help', '/privacy', '/terms', '/style.css', '/home.js', '/docs.js', '/checks.js', '/robots.txt', '/sitemap.xml', '/og.png', '/icon.svg'])
   assert.equal((await fetch(new URL(path, url))).status, 200, path);
 assert.equal((await fetch(new URL('/nope', url))).status, 404);
 for (const path of ['/', '/nope']) {

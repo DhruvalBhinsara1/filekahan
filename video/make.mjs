@@ -63,14 +63,14 @@ try {
     await shot('copied');
     // The AI can be busy; try a few times and never film an error message.
     for (let tries = 1; ; tries++) {
-      await show(`remark.value = 'Income certificate not clear'; ai.requestSubmit(); await new Promise(r => setTimeout(r, 9000))`);
+      await show(`chat.showPopover(); remark.value = 'Income certificate not clear'; ai.requestSubmit(); await new Promise(r => setTimeout(r, 9000))`);
       if (await run(`!!answer.querySelector('.card:not(.loading):not(.error)')`)) break;
       if (tries === 4) throw new Error(`AI unavailable: ${await run('answer.textContent')}`);
       await sleep(10000);
     }
-    await show(narrow ? `answer.scrollIntoView(); scrollBy(0, -70)` : `remarks.scrollIntoView()`);
-    taps.remark = await centre('#answer');
+        taps.remark = await centre('#answer');
     await shot('remark');
+    await show(`chat.hidePopover()`);
 
     // The documents page, with made-up sample names.
     await send('Page.navigate', { url: new URL('documents', SITE).href });

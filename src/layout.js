@@ -44,6 +44,26 @@ ${body}
     <p class="fine">Independent helper, not a government website. Dates read from scholarships.gov.in every 6 hours. State portals not covered.</p>
   </div>
 </footer>
+<button type="button" class="chat-open" popovertarget="chat">Ask AI</button>
+<section id="chat" popover aria-labelledby="chatTitle">
+  <header><b id="chatTitle">Confusing remark?</b><button type="button" popovertarget="chat" popovertargetaction="hide" aria-label="Close chat">Close</button></header>
+  <div id="answer" aria-live="polite">
+    <p class="bot">Paste what the officer wrote on your application. I will say what it means, what to check and what to do.</p>
+    <div class="samples"><p class="small">Try one:</p>
+      <button type="button">Income certificate not clear</button>
+      <button type="button">Bonafide certificate missing seal</button>
+      <button type="button">Name mismatch with Aadhaar</button>
+    </div>
+  </div>
+  <form id="ai">
+    <div class="ask">
+      <textarea id="remark" rows="2" maxlength="500" required aria-label="Officer remark" placeholder="Type or paste the remark"></textarea>
+      <button id="explain">Send</button>
+    </div>
+    <p class="small">No names or ID numbers. An AI on Cloudflare reads this and can be wrong. Each message is answered on its own. <a href="/privacy">Privacy</a></p>
+  </form>
+</section>
+<script type="module" src="/chat.js"></script>
 <script type="module" src="/fx.js"></script>
 ${script ? `<script type="module" src="/${script}"></script>` : ''}
 <script src="/translate.js"></script>

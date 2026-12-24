@@ -91,24 +91,10 @@ export const home = layout({
       <li><b>Pick your status</b><span>As your portal shows it.</span></li>
       <li><b>See days left</b><span>And who has your file.</span></li>
       <li><b>Send the letter</b><span>Fill the [brackets] and hand it in.</span></li>
-      <li><b>Stuck on a remark?</b><span>Paste the officer's words below.</span></li>
+      <li><b>Stuck on a remark?</b><span>Tap Ask AI and paste the officer's words.</span></li>
     </ol>
   </div>
   <video id="demo" disablepictureinpicture autoplay muted loop playsinline preload="metadata" aria-label="21 second silent tutorial. The same steps are written beside it."></video>
-</div></section>
-
-<section class="band" id="remarks"><div class="wrap ai-grid">
-  <div>
-    <h2>Confusing remark?</h2>
-    <form id="ai">
-      <label>Officer remark <textarea id="remark" rows="4" maxlength="500" required placeholder="Example: Income certificate not clear"></textarea></label>
-      <p class="small">Read by an AI on Cloudflare. No names or ID numbers. AI can be wrong. <a href="/privacy">Privacy</a></p>
-      <button id="explain">Explain this remark</button>
-    </form>
-  </div>
-  <div id="answer" aria-live="polite">
-    <div class="ai-empty"><b>Your AI explanation appears here</b><p>What it means, what to check, what to do next.</p></div>
-  </div>
 </div></section>
 
 <section class="band wrap" id="follow">

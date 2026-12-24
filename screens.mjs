@@ -7,7 +7,7 @@ const WIDTHS = [320, 375, 414, 768, 861, 1024, 1280, 1920];
 const fill = {
   '': `note.value = 'Met the nodal officer and they said the bonafide certificate needs a seal and signature'; logForm.requestSubmit();
        document.querySelector('input[value=at_institute]').click();
-       window.fetch = ((real) => (u, o) => String(u).includes('remark') ? Promise.resolve(Response.json({ meaning: 'The certificate is missing the institute seal and signature.', checks: ['Seal on the certificate', 'Signature of the principal'], steps: ['Get it stamped', 'Upload again'] })) : real(u, o))(window.fetch);
+       chat.showPopover(); window.fetch = ((real) => (u, o) => String(u).includes('remark') ? Promise.resolve(Response.json({ meaning: 'The certificate is missing the institute seal and signature.', checks: ['Seal on the certificate', 'Signature of the principal'], steps: ['Get it stamped', 'Upload again'] })) : real(u, o))(window.fetch);
        remark.value = 'Bonafide certificate missing seal'; ai.requestSubmit()`,
   documents: `for (const [name, value] of [['aadhaar', 'Asha Kiran Patel'], ['bank', 'A. K. Patel'], ['marksheet', 'Patel Asha Kiran'], ['portal', 'Asha Kiran Patel']]) nameForm.elements[name].value = value;
               nameForm.dispatchEvent(new Event('input'))`,
