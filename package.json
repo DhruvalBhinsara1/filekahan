@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node --test logic.test.js", "test:e2e": "node test.js", "test:screens": "node screens.mjs",
+    "build:fx": "esbuild fx/main.jsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --jsx-import-source=preact --alias:react=preact/compat --alias:react-dom=preact/compat --alias:react/jsx-runtime=preact/jsx-runtime --legal-comments=eof --banner:js='/*! Includes React Bits (MIT + Commons Clause), https://reactbits.dev */' --outfile=public/fx.js",
+    "test": "node --test logic.test.js",
+    "test:e2e": "node test.js",
+    "test:screens": "node screens.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
@@ -13,6 +16,9 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.6.0",
+    "esbuild": "^0.28.2",
+    "motion": "^15.0.3",
+    "preact": "^11.3.0",
     "wrangler": "^4.177.0"
   }
 }

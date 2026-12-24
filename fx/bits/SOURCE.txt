@@ -1,0 +1,2 @@
+Copied unchanged from https://github.com/DavidHDev/react-bits at cce4edecaebd447b2c44f79d9678b1b0967fd6b3 (src/ts-default).
+License: LICENSE.md in this folder. Do not redistribute these components on their own.

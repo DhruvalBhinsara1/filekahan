@@ -35,35 +35,23 @@ export const home = layout({
 <header class="hero"><div class="wrap">
   <div class="intro">
     <h1>Where is your scholarship stuck?</h1>
-    <div>
-      <p>See who has your National Scholarship Portal (NSP) application, how many days are left, and get the letter to send.</p>
-      <a class="pill on-dark" href="#checker">Pick my portal status</a>
-      <p class="free">Free. No login.</p>
-    </div>
+    <p>See who has your National Scholarship Portal (NSP) application, how many days are left, and get the letter to send.</p>
+    <a class="pill on-dark" href="#checker">Pick my portal status</a>
+    <p class="free">Free. No login.</p>
   </div>
-  <video id="demo" disablepictureinpicture autoplay muted loop playsinline preload="auto" aria-label="21 second silent tutorial. The same steps are written under How it works."></video>
+  <img src="/hero.png" width="1100" height="800" fetchpriority="high" alt="Application files stacked at a closed barrier">
 </div></header>
 
 <main>
-<section class="band wrap" id="guide">
-  <h2>How it works</h2>
-  <ol class="steps cols">
-    <li><b>Pick your status</b><span>As your portal shows it.</span></li>
-    <li><b>See days left</b><span>And who has your file.</span></li>
-    <li><b>Send the letter</b><span>Fill the [brackets] and hand it in.</span></li>
-    <li><b>Decode remarks</b><span>Paste the officer's words.</span></li>
-    <li><b><a href="/documents">Fix documents</a></b><span>Check names and file size.</span></li>
-  </ol>
-</section>
-
 <div class="wrap layout" id="checker">
   <form id="check">
-    <fieldset><legend><i>1</i> Which scholarship?</legend><div class="chips">${chips}</div></fieldset>
-    <fieldset><legend><i>2</i> What does your portal say?</legend><div class="tiles">${tiles}</div></fieldset>
+    <h2>What does your portal say?</h2>
+    <fieldset><legend>Your scholarship</legend><div class="chips">${chips}</div></fieldset>
+    <fieldset><legend class="sr">Your portal status</legend><div class="tiles">${tiles}</div></fieldset>
   </form>
 
   <section class="answer" id="answerBox" aria-live="polite">
-    <div id="empty"><img src="/you.png" alt=""><p>Your answer appears here.</p></div>
+    <div id="empty"><p class="dash" aria-hidden="true">––</p><p>Tap your status to see the days left, who has your file and what to do.</p></div>
     <p id="error" role="alert" hidden></p>
     <div id="result" hidden>
       <p id="days"></p>
@@ -91,7 +79,25 @@ export const home = layout({
   </section>
 </div>
 
-<section class="band grey" id="remarks"><div class="wrap ai-grid">
+<div class="wrap features">
+  <a class="feature" href="/payment"><img src="/payment.png" width="640" height="640" alt="" loading="lazy"><span class="words"><b>Approved, but no money?</b><span class="pill">Find the reason</span></span></a>
+  <a class="feature" href="/documents"><img src="/defective.png" width="640" height="640" alt="" loading="lazy"><span class="words"><b>Fix files before they reject you</b><span class="pill">Check documents</span></span></a>
+</div>
+
+<section class="grey" id="guide"><div class="wrap how">
+  <div>
+    <h2>How it works</h2>
+    <ol class="rows">
+      <li><b>Pick your status</b><span>As your portal shows it.</span></li>
+      <li><b>See days left</b><span>And who has your file.</span></li>
+      <li><b>Send the letter</b><span>Fill the [brackets] and hand it in.</span></li>
+      <li><b>Stuck on a remark?</b><span>Paste the officer's words below.</span></li>
+    </ol>
+  </div>
+  <video id="demo" disablepictureinpicture autoplay muted loop playsinline preload="metadata" aria-label="21 second silent tutorial. The same steps are written beside it."></video>
+</div></section>
+
+<section class="band" id="remarks"><div class="wrap ai-grid">
   <div>
     <h2>Confusing remark?</h2>
     <form id="ai">

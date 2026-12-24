@@ -30,7 +30,8 @@ async function show() {
   current = s;
   const d = s.deadline;
   el('days').className = !d ? 'text' : d.passed ? 'late text' : '';
-  el('days').textContent = !d ? 'No last date' : d.passed ? 'Date passed' : d.daysLeft;
+  if (d && !d.passed && window.countUp) window.countUp(el('days'), d.daysLeft);
+  else el('days').textContent = !d ? 'No last date' : d.passed ? 'Date passed' : d.daysLeft;
   el('daysText').textContent = !d ? 'The portal gives no deadline for this stage.'
     : d.passed ? 'Last date was ' + nice(d.date) + '. Check the portal for an extension.'
     : (d.daysLeft === 1 ? 'day' : 'days') + ' left, until ' + nice(d.date);
