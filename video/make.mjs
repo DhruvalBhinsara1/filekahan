@@ -38,19 +38,22 @@ try {
     await send('Page.navigate', { url: SITE });
     await sleep(4000);
     await run(`document.documentElement.style.scrollBehavior='auto'; navigator.clipboard.writeText = async () => {}; document.getElementById('demo').remove(); 1`);
+    // The tiles are large pictures: a screen shot taken mid-download shows them half drawn.
+    await run(`Promise.all([...document.images].filter((i) => i.loading !== 'lazy').map((i) => i.decode().catch(() => {}))).then(() => 1)`);
+    await sleep(1000);
     const shot = (n) => snap(join(here, 'screens', `${prefix}${n}.png`));
     const taps = {};
     const narrow = view[3];
 
-    await show(narrow ? `document.querySelector('.tiles').closest('fieldset').scrollIntoView(); scrollBy(0, -90)` : `checker.scrollIntoView()`);
+    await show(`document.querySelector('.tiles').scrollIntoView(); scrollBy(0, ${narrow ? -90 : -150})`);
     taps.pick = await centre('.tile:has(input[value=at_institute])');
     await shot('pick');
     // Selected look without moving the page: setting .checked fires no events.
     await show(`document.querySelector('input[value=at_institute]').checked = true`);
     await shot('picked');
     await show(`document.querySelector('input[value=at_institute]').checked = false`);
-    await show(`document.querySelector('input[value=at_institute]').click(); await new Promise(r => setTimeout(r, 1500)); ${narrow ? 'answerBox.scrollIntoView()' : 'checker.scrollIntoView()'}`);
-    taps.answer = await centre('#days');
+    await show(`document.querySelector('input[value=at_institute]').click(); for (let i = 0; i < 100 && !document.querySelector('#days span'); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 1500)); ${narrow ? 'answerBox.scrollIntoView()' : 'checker.scrollIntoView()'}`);
+    taps.answer = await centre('#days span');
     await shot('answer');
     await show(`document.getElementById('copy').scrollIntoView({ block: 'center' })`);
     taps.copy = await centre('#copy');
